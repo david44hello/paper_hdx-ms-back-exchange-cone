@@ -1,9 +1,10 @@
 # Exact Math Rules Out Binding-Site-Only Explanations of Protein Changes
 
 **Author:** Dave Goel ([ORCID 0009-0008-7568-1943](https://orcid.org/0009-0008-7568-1943))  
-**Release:** `v1` (December 17, 2026)
+**Release:** `v2` (December 20, 2026 — Page-1 Lean verification summary update, mathematics and Lean source unchanged; first version December 17, 2026)  
+**Preprint:** [Zenodo (`v2`): 10.5281/zenodo.25457066](https://doi.org/10.5281/zenodo.25457066) · [Zenodo (latest version): 10.5281/zenodo.25328796](https://doi.org/10.5281/zenodo.25328796)
 
-This repository contains the frozen manuscript ([`paper/hdx_ms_back_exchange_cone_v1.pdf`](paper/hdx_ms_back_exchange_cone_v1.pdf), `v1`), public LaTeX source with figures ([`paper/hdx_ms_back_exchange_cone.tex`](paper/hdx_ms_back_exchange_cone.tex)), and Lean 4 formalization companion (`lean/` and `comparator/`) for *Exact Math Rules Out Binding-Site-Only Explanations of Protein Changes*.
+This repository contains the frozen manuscript ([`paper/hdx_ms_back_exchange_cone_v2.pdf`](paper/hdx_ms_back_exchange_cone_v2.pdf), `v2`), public LaTeX source with figures ([`paper/hdx_ms_back_exchange_cone_v2.tex`](paper/hdx_ms_back_exchange_cone_v2.tex)), and Lean 4 formalization companion (`lean/` and `comparator/`) for *Exact Math Rules Out Binding-Site-Only Explanations of Protein Changes*.
 
 ## Summary
 
@@ -13,8 +14,8 @@ Hydrogen–deuterium exchange mass spectrometry (HDX-MS) measures how quickly ba
 
 | Path | Description |
 | --- | --- |
-| `paper/hdx_ms_back_exchange_cone_v1.pdf` | Frozen `v1` manuscript PDF (26 pages) |
-| `paper/hdx_ms_back_exchange_cone.tex` | Public LaTeX source for `v1` |
+| `paper/hdx_ms_back_exchange_cone_v2.pdf` | Frozen `v2` manuscript PDF (26 pages, MD5 `5562365a21aa819a0f5fc009912c9867`) |
+| `paper/hdx_ms_back_exchange_cone_v2.tex` | Public LaTeX source for `v2` (MD5 `6513864ef4d587db28d89cdfa9db831f`) |
 | `paper/figs/` | Four publication figure PDFs (`fig1_crystal_shell_specificity_and_blind_fd.pdf`, `fig2_hostile_controls_and_ex1_power.pdf`, `fig3_bpti_roundtrip_and_bv_audit.pdf`, `fig4_evolutionary_codesign_ablation.pdf`) |
 | `lean/` | Pure-Mathlib Lean 4 (`v4.35.0`) formalization (`42` mapped declarations across `15` `.lean` files, `0` custom axioms, `0` cited axioms) |
 | `comparator/` | Sandboxed `lake comparator` challenge file (`Challenge.lean`), configuration (`comparator.json`), and verification guide (`nanoda 0.4.32`) |
@@ -22,7 +23,7 @@ Hydrogen–deuterium exchange mass spectrometry (HDX-MS) measures how quickly ba
 
 ## Lean 4 Verification Scope
 
-- **Scope (`42` unconditional declarations across `42` mapped rows [`40` counted + `2` intermediate rows discharged by `farkas_lemma`] of `50` total rows, `0` custom axioms, `0` cited axioms; computations on data in Sections 3–6 remain in paper):** Lemma 2.1, Theorems 1–5, Corollary 1D, and Farkas' lemma itself are proved in Lean 4 (`v4.35.0`, Mathlib `v4.35.0`) from Lean's three standard axioms alone (`propext`, `Classical.choice`, `Quot.sound`) and checked with `lake comparator` using `nanoda 0.4.32`. The computations on data in Sections 3–6 lie outside the formalization. See [`lean/README.md`](lean/README.md), [`lean/CLAIM_MAP.tsv`](lean/CLAIM_MAP.tsv), [`lean/WHAT_TO_READ.md`](lean/WHAT_TO_READ.md), and [`comparator/README.md`](comparator/README.md) for verification instructions and theorem-by-theorem mappings.
+- **Scope (`1B` — `42` unconditional declarations across `42` mapped rows [`40` counted + `2` intermediate rows discharged by `farkas_lemma`] of `50` total rows, `0` custom axioms, `0` cited axioms; computations on data in Sections 3–6 remain in paper):** The main results (Lemma 2.1, Theorems 1–5, Corollary 1D, and Farkas' lemma itself) are verified in Lean 4 using only Lean's three standard axioms (`propext`, `Classical.choice`, `Quot.sound`), checked with `lake comparator` using `nanoda 0.4.32`. The computations on data in Sections 3–6 lie outside the formalization. See [`lean/README.md`](lean/README.md), [`lean/CLAIM_MAP.tsv`](lean/CLAIM_MAP.tsv), and [`comparator/README.md`](comparator/README.md) for verification instructions and theorem-by-theorem mappings.
 
 ## How to Verify
 
