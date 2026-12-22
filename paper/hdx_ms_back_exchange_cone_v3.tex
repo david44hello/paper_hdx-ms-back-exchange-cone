@@ -1,0 +1,725 @@
+\documentclass[11pt,reqno]{amsart}
+
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{amsmath,amssymb,amsthm,booktabs}
+\usepackage{longtable,array,calc,graphicx}
+\usepackage{microtype}
+\usepackage[margin=1in]{geometry}
+\usepackage{xcolor,eso-pic}
+\definecolor{slatenavy}{HTML}{4A607A}
+\AddToShipoutPictureBG{\AtPageLowerLeft{\put(\LenToUnit{\dimexpr\paperwidth-13.3mm\relax},\LenToUnit{11mm}){\color{slatenavy}\rule{1.3mm}{1.3mm}}\put(\LenToUnit{\dimexpr\paperwidth-13.3mm\relax},\LenToUnit{\dimexpr\paperheight-12.3mm\relax}){\color{slatenavy}\rule{1.3mm}{1.3mm}}}}
+\usepackage[colorlinks=true,urlcolor=blue,linkcolor=black,citecolor=black,hypertexnames=false]{hyperref}
+
+\hypersetup{
+  pdftitle={Exact Math Rules Out Binding-Site-Only Explanations of Protein Changes},
+  pdfauthor={Dave Goel}
+}
+
+\providecommand{\tightlist}{\setlength{\itemsep}{0pt}\setlength{\parskip}{0pt}}
+\setlength{\LTcapwidth}{\textwidth}
+\setlength{\emergencystretch}{3em}
+
+\newcommand{\thmheadname}{}
+\newtheorem*{namedthm}{\thmheadname}
+\newenvironment{thm}[1]{\renewcommand{\thmheadname}{#1}\begin{namedthm}}{\end{namedthm}}
+
+\title[Ruling Out Binding-Site-Only Explanations in HDX-MS]{Exact Math Rules Out Binding-Site-Only Explanations of Protein Changes}
+\author{Dave Goel}
+\subjclass[2020]{Primary 92C40; Secondary 90C05, 90C25, 60E15}
+\keywords{hydrogen--deuterium exchange mass spectrometry, back-exchange, linear programming, Farkas certificates, second-order cone programming, Poisson--binomial variance, allostery, identifiability}
+
+\usepackage{enumitem}
+\usepackage{xurl}
+\begin{document}
+
+\maketitle
+\thispagestyle{empty}
+
+\begin{center}
+\vspace{-1.2\baselineskip}
+\footnotesize $\vphantom{1}$\href{https://doi.org/10.5281/zenodo.25328797}{December 17, 2026, 22:10 UTC}\footnotemark[1] \textperiodcentered{} \href{https://mathpreprints.org/LOJNO.DVTTI}{mathpreprints.org/LOJNO.DVTTI}
+\end{center}
+\vspace{0.5\baselineskip}
+
+\begin{abstract}
+Hydrogen--deuterium exchange mass spectrometry (HDX-MS) measures how quickly the backbone amides of a protein take up deuterium, but three obstacles block worst-case inference from it: each measured peptide loses a fraction of its label during analysis (back-exchange) that is unknown unless a fully deuterated control is run, overlapping peptides blur individual residues together, and correlated exchange is usually detected by fitting assumed peak shapes. We show that the reciprocal substitution $\beta_p = 1/(f_{\mathrm{D_2O}}(1-b_p))$ turns the bilinear uptake model with unknown back-exchange $b_p$ into exact linear and second-order-cone feasibility problems on a finite protection-factor grid, and we give an explicit discretization slack, with curvature constant $C_2=(2+\sqrt5)e^{-(3+\sqrt5)/2}\approx 0.309$, under which infeasibility of one finite linear program rules out every distribution of protection factors on $[P_{\min},\infty]$ under the exponential-mixture forward model. The resulting Farkas certificates can show, under stated assumptions on shared intrinsic rates, recovery bounds and residual scale, that two protein states cannot be reconciled by changes confined to a binding-site shell, with no fully deuterated control and no regularization. On six public HDX-MS datasets, rational-arithmetic-checked certificates show strong incompatibility with a local binding-site null in SecA $\pm$ ADP (standardized score 19.59 beyond 15~\AA, and 10.06 with fully independent recoveries), whereas CD160 $\pm$ HVEM fits that null at a standardized level of 1.30 beyond 8~\AA\ under peptide-level back-exchange; blind recovery intervals contain 693 of 704 peptide values from six withheld fully deuterated controls; and a static contact-based protection surrogate shows large discrepancies on all nine public structures tested. We also prove that, under an additive-background envelope model, mutually independent retained-deuterium indicators keep the excess isotopic-envelope variance at most $\bar D_p(1-\bar D_p/N_p)$ for arbitrary heterogeneous exchange and fixed residue-specific back-exchange, a fit-free necessary condition for independent exchange; we give a sufficient peptide-incidence condition under which two residues are exactly indistinguishable, and prove that adding peptides or timepoints can never widen worst-case residue bounds while the enlarged problem stays feasible.\footnotemark[2]
+\end{abstract}
+\footnotetext[1]{Public chronology (UTC; \href{https://mathpreprints.org/LOJNO.DVTTI}{mathpreprints.org/LOJNO.DVTTI} and \href{https://github.com/david44hello/paper_hdx-ms-back-exchange-cone/tree/main/timestamps}{timestamp proofs}):
+\begin{itemize}[leftmargin=1.05em,topsep=0.5pt,itemsep=0.2pt,parsep=0pt]\raggedright
+\item \textbf{2026-12-17, 22:10 UTC} --- v1: \href{https://doi.org/10.5281/zenodo.25328797}{doi:10.5281/zenodo.25328797} (latest \href{https://doi.org/10.5281/zenodo.25328796}{25328796}) \textperiodcentered{} \href{https://github.com/david44hello/paper_hdx-ms-back-exchange-cone/tree/v1}{GitHub v1}
+\item \textbf{2026-12-20, 17:37 UTC} --- v2: \href{https://doi.org/10.5281/zenodo.25457066}{doi:10.5281/zenodo.25457066} \textperiodcentered{} \href{https://github.com/david44hello/paper_hdx-ms-back-exchange-cone/tree/v2}{GitHub v2} \textperiodcentered{} \href{https://hexagonmath.org/2612.05138}{Hexagon 2612.05138}
+\item \textbf{2026-12-22, 15:14 UTC} --- v3: \href{https://doi.org/10.5281/zenodo.25532013}{doi:10.5281/zenodo.25532013} \textperiodcentered{} \href{https://github.com/david44hello/paper_hdx-ms-back-exchange-cone/tree/v3}{GitHub v3} \textperiodcentered{} \href{https://mathpreprints.org/LOJNO.DVTTI/mv3/}{mv3}
+\end{itemize}}
+\footnotetext[2]{Lean~4 source: \url{https://github.com/david44hello/paper_hdx-ms-back-exchange-cone/tree/v2/lean} (checked with \texttt{lake comparator} using \texttt{nanoda}~0.4.32). All 42 checked statements (including Lemma~2.1, Theorems~1--5, and Corollary~1D with Farkas' lemma via Fourier--Motzkin) are proved unconditionally using only Lean's three standard axioms. The empirical HDX-MS dataset analyses and numerical computations in Sections~3--6 are not formalized in Lean.}
+\setcounter{footnote}{2}
+
+\section{Introduction}
+
+Bottom-up hydrogen--deuterium exchange mass spectrometry (HDX-MS) measures backbone amide deuterium uptake across proteolytic peptides over timescales spanning seconds to days, providing residue-neighborhood probes of protein conformational ensembles, binding interfaces, and structural remodeling in solution (Hvidt \& Nielsen, 1966; Zhang \& Smith, 1993; Masson et al., 2019; James et al., 2021). Despite widespread adoption across structural biology and biopharmaceutical characterization, three mathematical obstacles prevent HDX-MS pipelines from producing prior-free, worst-case uncertainty bounds.
+
+First, deuterium acquired during \(\mathrm{D}_2\mathrm{O}\) labeling is partially lost to solvent during low-pH chromatographic quenching, proteolysis, and LC-MS separation---a peptide-dependent artifact known as back-exchange (\(b_p \in [0.10, 0.70]\)). Standard normalization computes \((m - m_0)/(m_{100} - m_0)\) using a maximally deuterated (FD, \(m_{100}\)) control (Zhang \& Smith, 1993; Masson et al., 2019). However, FD controls frequently fail via aggregation in denaturants (especially for large motors, membrane proteins, and therapeutic antibodies), are omitted in many published studies (including canonical SecA priming studies; Krishnamurthy et al., 2022), and introduce kinetic distortion when intra-peptide residues back-exchange nonuniformly (Konermann \& Scrosati, 2024; Stofella et al., 2025). Existing back-exchange-mitigation methods either fit nonlinear multiplicative loss scalars (Skinner et al., 2019) or train supervised predictors on FD-calibrated libraries (Salmas \& Borysik, 2024), leaving open whether exact, calibration-free feasible sets are algebraically achievable.
+
+Second, inferring single-residue protection factors \(P_i\) from overlapping peptides is an ill-posed Fredholm/Bernstein inverse problem (Bernstein, 1929; Persson \& Halle, 2015). Modern deconvolution and differential-testing platforms---including PyHDX (Smit et al., 2021), HDXer maximum-entropy reweighting (Bradshaw et al., 2020; Lee et al., 2022), HDsite/ExMS2 (Kan et al., 2013, 2019), HDXmodeller (Salmas \& Borysik, 2021), HaDeX2 (Pucha\l{}a et al., 2020, 2026), moderated differential statistics (Claesen et al., 2021), and ReX (Crook et al., 2025)---resolve spatial non-uniqueness by imposing \(L_1\)/\(L_2\) spatial smoothness, Bayesian change-point priors, or molecular-dynamics force-field priors. While effective for visualization, regularized point estimates do not certify worst-case feasible intervals on residue protection scores, cannot falsify direct steric pocket shielding against distal perturbations without prior bias, and obscure exact zero-error degeneracies inherent to single-protease peptide maps.
+
+Third, distinguishing independent local breathing (EX2 kinetics) from concerted cooperative unfolding (EX1 kinetics) conventionally relies on parametric bimodal Gaussian or double-binomial envelope fitting (Guttman et al., 2013; Kan et al., 2019). Recent stochastic trajectory analyses (Grimaldi \& Paci, 2026a) confirm that uncorrelated EX2 trajectories yield Poisson--Binomial isotopic envelopes, yet a distribution-free, back-exchange-immune observable variance ceiling testing mutual independence of retained-deuterium indicators directly from envelope moments without bimodal deconvolution or FD calibration has not been systematically formalized.
+
+\subsection*{Main Contributions}
+
+We address all three obstacles through five theorems backed by an offline-reproducible audit across six live continuous-labeling HDX-MS proteins, a synthetic BPTI round-trip benchmark, three X-ray complex crystal structures, and four AlphaFold Protein Structure Database v6 models:
+
+\begin{enumerate}
+\def\labelenumi{\arabic{enumi}.}
+\tightlist
+\item
+  \textbf{Exact Reciprocal Back-Exchange Linearization, Continuous-Measure Outer Certificates, \& Convexity Firewall (Lemma 2.1, Theorems 1A--1C, Corollary 1D):} Multiplying the bilinear observation model by \(\beta_p = [f_{\mathrm{D}_2\mathrm{O}}(1 - b_p)]^{-1}\) yields an exact linear program (LP) bijection under \(L_\infty\) error bounds (Theorem 1A) and an exact second-order cone program (SOCP) bijection under per-peptide \(\chi_p^2\) bounds (Theorem 1B). Adding an exact continuous-measure outer discretization slack (Lemma 2.1, \(C_2 \approx 0.30900479\), plus an explicit \(P = \infty\) atom) converts finite-grid LP infeasibility into an \textbf{exported, exact-rational-verifiable continuous-measure Farkas dual certificate} over all Borel measures \(\mu_i \in \mathcal{P}([P_{\min}, \infty])\). We prove that global multi-peptide \(\chi_{\mathrm{global}}^2\) is non-convex in general on \(\mathcal{B} \times \mathcal{W}\) and construct a globally convex rotated-SOCP perspective lower bound \(\chi_{\mathrm{persp}}^2\) furnishing a local-minimum-free optimality sandwich (Theorem 1C). A complementary residue-level sub-probability linear model (Corollary 1D) relaxes intra-peptide uniformity while delineating the exact scope boundary against coupled peptide-and-residue back-exchange \(b_{p,i}\).
+\item
+  \textbf{Zero-FD Structural Pocket-Shielding Incompatibility Certificates (Theorem 2):} Coupling apo and holo ensembles outside a three-dimensional contact shell \(S_{\mathrm{pocket}}(R_c)\) yields exported, exact-rational-verified LP Farkas dual certificates of standardized incompatibility with the specified local-shielding null (conditional on the exponential-mixture model, shared intrinsic rates, the recovery model/box, the contact shell, and the working residual scale) with zero FD control and zero regularization---validated across all 12 single-state baselines, matched-LC (\(\pm 3\%\)), wide \(\beta_p \in [1.0, 3.5]\), completely independent \(\beta_p\), leave-top-peptides-out ablations, and scenario-specific hostile null diagnostics (\(500\) pocket-only + \(300\) nonuniform-\(b_{p,i}\) trials, alongside \(500\) single-state and \(500\) envelope trials).
+\item
+  \textbf{Back-Exchange-Immune Poisson--Binomial Variance Ceiling (Theorem 3):} Using Hoeffding's (1956) Poisson--Binomial variance inequality and exact combined-background variance subtraction, we prove the population inequality \(\Delta\mathrm{Var}_p(t) \le \bar D_p(t)(1 - \bar D_p(t)/N_p)\) holds under arbitrary heterogeneous exchange rates and arbitrary fixed nonuniform residue-specific back-exchange \(b_i \in [0, 1]\), providing a necessary condition for mutually independent retained-deuterium indicators (violated by cooperative EX1/EXX unfolding or slow multi-conformer EX2 mixtures) without bimodal fitting, backed by an explicit oracle-assisted 30-cell CTMC simulation study.
+\item
+  \textbf{Regularization-Free Protection-Score Bounds, Equivalence-Class Blindness Twins, \& Best--Vendruscolo Surrogate Audits (Theorem 4):} We establish a sufficient graph-theoretic condition for exact peptide-incidence equivalence classes inducing zero-error exchange-rate swaps under peptide-scalar back-exchange (Theorem 4B), verify \(41/41\) (\(100.0\%\)) synthetic single-residue round-trip containment on BPTI (Theorem 4A), and establish box-conditional, back-exchange-invariant scanned-grid discrepancies for static crystal and AlphaFold-DB v6 Best--Vendruscolo contact surrogates via exact undivided closed-form continuous \(\beta_p\) profiling across a \(37 \times 37\) \((\beta_c, \beta_h)\) grid, timewise outer \(\pm 2.0\) log-protection bands, and \(1{,}000\)-frame \(\pm 2.0\text{ \AA}\) Gaussian coordinate jitter (Theorem 4C).
+\item
+  \textbf{Weak Superset Monotonicity \& Empirical In-Silico Multi-Protease Co-Design (Theorem 5):} We prove weak monotonicity (\(W_i^{\mathrm{new}} \le W_i^{\mathrm{old}}\)) of worst-case residue log-protection interval widths under nonempty true superset cleavage and timepoint augmentation via feasible-set projection inclusion, and separately evaluate an empirical noiseless \(\pm 0.075\text{ Da}\) tolerance-box fixed-budget multi-protease and non-uniform timepoint replacement protocol generalizing out-of-sample on held-out \emph{E. coli} LacI core.
+\end{enumerate}
+
+\subsection*{Summary of the Empirical Audit}
+
+Across a curated six-protein continuous-labeling HDX-MS corpus (\emph{E. coli} SecA \(\pm\) ADP, \emph{E. coli} SecB WT/dimer, human CD160 \(\pm\) HVEM, human eEF1B \(\alpha/\alpha\gamma/\alpha\beta\gamma\), Nucb2 \(\pm\) \(\mathrm{Ca}^{2+}\), and lysenin), a synthetic single-residue BPTI round-trip check, three X-ray complex crystal structures (PDB 2FSG, 6NG3, 1QYN), and four AlphaFold Protein Structure Database v6 models (plus a fifth held-out LacI core model for in-silico co-design), we demonstrate: (1) scenario-specific hostile null diagnostics of \(0/500\) exceedances (\(>3.5\) and \(>5\) standardized residual units; exact two-sided 95\% Clopper--Pearson upper limit \(0.74\%\)) under random \(b_p \in [0.15, 0.45]\) and \(\pm 30\%\) intrinsic-rate error, and \(0/300\) exceedances (\(>5\); \(1/300\) at \(3.79 > 3.5\)) under up to \(\pm 15\%\) intra-peptide back-exchange nonuniformity; (2) \(693/704\) (\(98.4\%\)) blind interval containment of withheld experimental FD controls across six controls spanning five proteins (\(586/596 = 98.3\%\) on the four mixture-compatible proteins, zero LP failures), strictly tightening \(154/704\) (\(21.9\%\)) peptides beyond the trivial single-peptide ceiling; (3) downward-rounded, directed-rounding exact-rational Farkas-verified continuous-measure outer incompatibility certificates over \(\mathcal{P}([0.5, \infty])\) and wide \(\beta_p \in [1.0, 3.5]\) separating strong distal SecA \(\pm\) ADP incompatibility (\(19.590\) matched-LC at \(G = 128 + \infty\), \(19.809\) at \(G = 256 + \infty\), \(10.063\) independent \(\beta_p\), and \(10.458\) at \(\sigma_{\mathrm{sys}} = 0.10\text{ Da}\) beyond \(15\text{ \AA}\); \(17.475\) beyond \(20\text{ \AA}\)) and intermediate SecB incompatibility (\(9.794\) beyond \(8\text{ \AA}\), \(4.608\) beyond \(12\text{ \AA}\)) from compatibility in CD160 \(\pm\) HVEM under peptide-scalar back-exchange (\(4.818\) outside \(4\text{ \AA}\), dropping to \(1.300\) outside \(8\text{ \AA}\); while residue-consistent Corollary 1D+ scores \(4.056\) beyond \(8\text{ \AA}\)), while single-state mixture-model baselines across all 12 live states automatically flag baseline incompatibilities in both apo Nucb2 (\(8.995\)) and eEF1B \(\alpha\beta\gamma\) (\(4.322\), showing eEF1B \(\alpha\gamma \to \alpha\beta\gamma\) is baseline-dominated whereas \(\alpha \to \alpha\beta\gamma\) reaches \(32.802\), \(7.6\times\) above baseline); (4) \(41/41\) (\(100.0\%\)) synthetic single-residue round-trip containment on BPTI; (5) \(0/500\) independent-label envelope exceedances (\(b_i \in [0.05, 0.55]\)) and a complete 30-cell oracle-assisted CTMC simulation diagnostic map (\(100\%\) exceedance across \(18/30\) EX1/EXX cells, intermediate exceedance in \(6/30\) transition cells, and \(0/20\) exceedances across \(6/30\) near-EX2 cells); (6) box-conditional scanned-grid discrepancies for static crystal and AlphaFold-DB v6 Best--Vendruscolo contact surrogates (\(16.21\)--\(50.26\) profiled on a \(37 \times 37\) \((\beta_c, \beta_h)\) grid with exact continuous \(\beta_p\), persisting at \(6.79\)--\(20.28\) under a timewise outer \(\pm 2.0\) log-protection band and \(16.21\)--\(45.36\) under \(1{,}000\)-frame \(\pm 2.0\text{ \AA}\) Gaussian coordinate jitter, and surviving CD160 leave-peptide-\(71\text{--}87\)-out ablation at \(13.66\)--\(14.40\)); and (7) empirical noiseless \(\pm 0.075\text{ Da}\) tolerance-box in-silico multi-protease and non-uniform timepoint co-design collapsing single-protease blindness twins and generalizing out-of-sample to held-out \emph{E. coli} LacI core.
+
+
+\section{Exact Mathematical Framework}
+
+\subsection{Forward Model, Continuous-Measure Outer Slack, and Reciprocal Linearization (Theorems 1A--1C)}
+
+Consider a protein sequence of length \(L\) with three-term random-coil intrinsic backbone amide exchange rates \(k_i^{\mathrm{int}}(\mathrm{pD}_{\mathrm{read}}, T) > 0\) incorporating acid-, base-, and water-catalyzed terms, nearest-neighbor sidechain effects, and terminal corrections (Bai et al., 1993; Connelly et al., 1993; Nguyen et al., 2018; see also Grimaldi, Stofella, \& Paci, 2026b for mixed \(\mathrm{H}_2\mathrm{O}/\mathrm{D}_2\mathrm{O}\) extensions); our reference implementation (\texttt{scripts/\allowbreak{}hdx\_\allowbreak{}core.py}) fixes \(\mathrm{p}K_D = 15.05\) (\(25\,^\circ\mathrm{C}\) reference value) across all conditions. Each proteolytic peptide \(p \in \{1, \dots, P\}\) spanning residues \([a_p, b_p]\) has exchangeable amide index set
+\[\mathcal{I}_p := \{i \in [a_p + n_{\mathrm{skip}},\, b_p] : \mathrm{aa}_i \neq \mathrm{Pro}\}, \qquad N_p := |\mathcal{I}_p|,\]
+where \(n_{\mathrm{skip}} = 2\) reflects rapid back-exchange of the first two N-terminal amides (we also run a finite-grid-only conservative outer sub-probability sensitivity check allowing fractional second-residue retention \(\gamma_{p,2} \in [0, 1]\)).
+
+\textbf{Pre-Equilibrated Nonnegative Exponential-Mixture Forward Model.} We adopt the standard continuous-labeling exponential-mixture forward assumption in which each residue \(i\) carries a Borel probability measure \(\mu_i \in \mathcal{P}([P_{\min}, \infty])\) on effective protection factors (\(P_{\min} = 0.5\) accommodating \(\pm 30\%\) intrinsic-rate uncertainty, with \(P = \infty\) representing an exchange-inert \(k = 0\) subpopulation), yielding concave uptake in labeling time \(t_m > 0\):
+\[D_p^{\mathrm{true}}(t_m; \boldsymbol{\mu}) \;=\; \sum_{i \in \mathcal{I}_p} \int_{[P_{\min}, \infty]} \!\left(1 - e^{-k_i^{\mathrm{int}} t_m / P}\right)\,d\mu_i(P) \;=:\; (\mathbf{A}_p \mathbf{w})_m \text{ on a discrete grid.} \tag{1}\]
+Here discretizing \([P_{\min}, P_G]\) onto \(G\) log-spaced nodes \(P_1 < \dots < P_G\) with ratio \(r = P_{g+1}/P_g\) yields simplex weights \(\mathbf{w}_i \in \Delta_{\tilde G} := \{\mathbf{w}_i \ge 0 : \mathbf{1}^\top \mathbf{w}_i = 1\}\), where \(\tilde G := G + 1\) when the \(P_{G+1} = \infty\) (\(k = 0\)) atom is included (for continuous-measure outer certificates) and \(\tilde G := G\) on finite grids without \(\infty\). Note that Eq. (1) is an explicit \textbf{forward-model assumption}, not a necessary consequence of arbitrary heterogeneous EX2 kinetics: for example, an initially closed amide that must first open at rate \(a\) before exchanging at rate \(k\) exhibits non-concave initial uptake \(a k t^2/2 + O(t^3)\) even when closing is much faster than \(k\). Accordingly, single-state infeasibility of (1) certifies \textbf{exponential-mixture-model incompatibility}, rather than uniquely diagnosing non-EX2 kinetics.
+
+Because a finite-grid LP tests only discrete measures supported on \(\{P_1, \dots, P_{\tilde G}\}\), certifying infeasibility over \textbf{all continuous Borel measures} \(\mu_i \in \mathcal{P}([P_1, \infty])\) across all timepoints simultaneously requires a single, \(t_m\)-independent projection \(\mu_i \mapsto \mathbf{w}_i \in \Delta_{G+1}\) with an exact outer approximation bound:
+
+\begin{thm}{Lemma 2.1}[Exact Time-Independent Continuous-Measure Log-Grid Outer Discretization Bound]
+Let \(h(u) = 1 - e^{-u}\) for \(u > 0\), and define \(\psi(s) := h(k t e^{-s})\) in log-protection coordinate \(s = \ln P\). Then:
+\begin{enumerate}
+\item \(\sup_{u > 0} |u h'(u)| = e^{-1} \approx 0.367879\), and
+\[C_2 \;:=\; \sup_{u > 0} |\psi''(s)| \;=\; \sup_{u > 0} |u(1 - u)e^{-u}| \;=\; (2 + \sqrt{5})e^{-(3+\sqrt{5})/2} \;\approx\; 0.30900479 \;<\; e^{-1}.\]
+\item For any \(G \ge 2\) log-spaced nodes \(P_1 < \dots < P_G\) with ratio \(r = P_{g+1}/P_g\) augmented by the \(P_{G+1} = \infty\) (\(k = 0\)) atom, every continuous Borel probability measure \(\mu_i \in \mathcal{P}([P_1, \infty])\) admits a \textbf{single \(t_m\)-independent} discrete weight vector \(\mathbf{w}_i \in \Delta_{G+1}\) such that for every peptide \(p\) and every timepoint \(t_m > 0\),
+\[\big|D_p^{\mathrm{true}}(t_m; \boldsymbol{\mu}) - (\mathbf{A}_p \mathbf{w})_m\big| \;\le\; \delta_{\mathrm{grid}}^{\mathrm{outer}}(p, t_m; G) \;:=\; \sum_{i \in \mathcal{I}_p} \max\!\left(\frac{C_2}{8}\,(\ln r)^2,\; 1 - e^{-k_i^{\mathrm{int}} t_m / P_G}\right). \tag{1b}\]
+\end{enumerate}
+\end{thm}
+
+\begin{proof}
+Differentiating \(\phi(u) = u(1-u)e^{-u}\) gives \(\phi'(u) = (u^2 - 3u + 1)e^{-u} = 0\) at \(u_\pm = (3 \pm \sqrt{5})/2\); evaluating \(|\phi(u_+)| = (2+\sqrt{5})e^{-(3+\sqrt{5})/2} \approx 0.30900479 > |\phi(u_-)| \approx 0.161121\) establishes \(C_2\). For any \(\mu_i \in \mathcal{P}([P_1, \infty])\), let \(q_i := \mu_i([P_1, P_G]) \in [0, 1]\) and construct a single \(t_m\)-independent \(\mathbf{w}_i \in \Delta_{G+1}\): map every interior point mass \(\delta_P\) with \(P \in [P_g, P_{g+1}] \subseteq [P_1, P_G]\) to the convex combination \(\theta \delta_{P_g} + (1 - \theta)\delta_{P_{g+1}}\) (\(\theta = (\ln P_{g+1} - \ln P)/\ln r\)), and push \textbf{all} tail mass \(\mu_i((P_G, \infty])\) directly to the \(P_{G+1} = \infty\) atom (zero uptake). On each interior cell \([s_g, s_{g+1}]\) of width \(\ln r\), piecewise-linear interpolation incurs error at most \(\varepsilon_{\mathrm{int}} := \frac{C_2}{8}(\ln r)^2\) per unit mass at every \(t_m > 0\). On the tail \(P \in (P_G, \infty]\), \(0 \le 1 - e^{-k_i^{\mathrm{int}} t_m / P} \le 1 - e^{-k_i^{\mathrm{int}} t_m / P_G} =: \varepsilon_{\mathrm{tail}}(i, t_m)\) holds for all \(k_i^{\mathrm{int}} t_m > 0\). Integrating over \(\mu_i\) and summing over \(i \in \mathcal{I}_p\) gives
+\[\big|D_p^{\mathrm{true}}(t_m; \boldsymbol{\mu}) - (\mathbf{A}_p \mathbf{w})_m\big| \;\le\; \sum_{i \in \mathcal{I}_p}\!\big[q_i\,\varepsilon_{\mathrm{int}} + (1 - q_i)\,\varepsilon_{\mathrm{tail}}(i, t_m)\big] \;\le\; \sum_{i \in \mathcal{I}_p} \max\!\big(\varepsilon_{\mathrm{int}},\, \varepsilon_{\mathrm{tail}}(i, t_m)\big),\]
+which is (1b) unconditionally for all \(k_i^{\mathrm{int}} t_m / P_G > 0\) and matches \texttt{compute\_\allowbreak{}grid\_\allowbreak{}outer\_\allowbreak{}slack} in \texttt{scripts/\allowbreak{}hdx\_\allowbreak{}core.py} identically.
+\end{proof}
+
+For \(G = 128\) on \([0.5, 10^{10}] \cup \{\infty\}\), \(\varepsilon_{\mathrm{int}} = 0.001347\text{ Da/amide}\) (and \(0.000334\text{ Da/amide}\) at \(G = 256 + \{\infty\}\)), while \(\varepsilon_{\mathrm{tail}}(i, t_m) < 10^{-4}\text{ Da}\) across all corpus peptides so \(\max(\varepsilon_{\mathrm{int}}, \varepsilon_{\mathrm{tail}}) = \varepsilon_{\mathrm{int}}\) uniformly. Adding \(\delta_{\mathrm{grid}}^{\mathrm{outer}}(p, t_m; G)\) to the LP right-hand side ensures that any discrete LP infeasibility rules out \textbf{all continuous probability measures} \(\mu_i \in \mathcal{P}([P_1, \infty])\) under the specified forward model. Our implementation strictly enforces both preconditions of Lemma 2.1 when \texttt{outer\_\allowbreak{}slack=True}: \texttt{P\_\allowbreak{}grid} must contain at least two strictly increasing positive finite nodes plus \(+\infty\), and \texttt{allow\_\allowbreak{}gamma2=True} (fractional second-residue retention) is disallowed simultaneously with \texttt{outer\_\allowbreak{}slack=True} (both raise \texttt{ValueError}).
+
+Let \(f_{\mathrm{D}_2\mathrm{O}} \in (0, 1]\) denote the buffer \(\mathrm{D}_2\mathrm{O}\) fraction and \(b_p \in [b_{\min}, b_{\max}] \subset [0, 1)\) denote the unknown effective back-exchange of peptide \(p\). Setting \(\eta_p := f_{\mathrm{D}_2\mathrm{O}}(1 - b_p) \in [\eta_{\min}, \eta_{\max}] \subset (0, 1]\), observed uptake satisfies \(D_{p,m}^{\mathrm{obs}} = \eta_p D_p^{\mathrm{true}}(t_m; \boldsymbol{\mu}) + \epsilon_{p,m}\) with working residual scale \(\sigma_{p,m}^{\mathrm{eff}} := \sqrt{\sigma_{p,m}^2 + \sigma_{\mathrm{sys}}^2} > 0\), where \(\sigma_{p,m}\) is the supplied per-row uptake standard deviation (or pooled row SD across replicate rows in the upstream CSV, rather than a replicate-mean standard error) and \(\sigma_{\mathrm{sys}} \in \{0.05, 0.10\}\text{ Da}\) is a systematic floor. Introducing the \textbf{reciprocal recovery variable}
+\[\beta_p \;:=\; \frac{1}{\eta_p} \;=\; \frac{1}{f_{\mathrm{D}_2\mathrm{O}}(1 - b_p)} \;\in\; [\beta_{p,\min}, \beta_{p,\max}] \subset [1, \infty) \tag{2}\]
+(a physical recovery prior box tested at both \([1.0, 2.5]\) and wide \([1.0, 3.5]\), corresponding to \(b_p \le 60\%\) and \(b_p \le 71.4\%\) at \(f_{\mathrm{D}_2\mathrm{O}} = 1\); at \(f_{\mathrm{D}_2\mathrm{O}} = 0.9\) the physical floor is \(\beta_p \ge 1/0.9 \approx 1.11\), so the lower end \(1.0\) is conservative) and the linear scaled residual vector \(\mathbf{r}_p(\beta_p, \mathbf{w}) := \boldsymbol{\Sigma}_p^{-1/2}\big(\beta_p \mathbf{d}_p^{\mathrm{obs}} - \mathbf{A}_p \mathbf{w}\big) = \beta_p\,\mathbf{e}_p(b_p, \mathbf{w})\) (where \(\boldsymbol{\Sigma}_p = \mathrm{diag}((\sigma_{p,m}^{\mathrm{eff}})^2)\) and \(\mathbf{e}_p\) is the standardized physical residual) yields three exact convex characterizations:
+
+\begin{thm}{Theorem 1}[Exact Reciprocal Back-Exchange Linearization and Convexity Firewall]
+\leavevmode
+Let \(\mathcal{W} := \Delta_{\tilde G}^L\) and \(\mathcal{B} := \prod_{p=1}^P [\beta_{p,\min}, \beta_{p,\max}] \subset [1, \infty)^P\).
+\begin{enumerate}
+\item \textbf{(Theorem 1A --- Exact \(L_\infty\) LP Bijection and Continuous-Measure Outer Polytope):} For every fixed threshold \(z \ge 0\), on a discrete grid,
+\[\max_{p,m} \big|e_{p,m}(b_p, \mathbf{w})\big| \le z \quad\Longleftrightarrow\quad \big|\beta_p D_{p,m}^{\mathrm{obs}} - (\mathbf{A}_p \mathbf{w})_m\big| \le z\,\beta_p\,\sigma_{p,m}^{\mathrm{eff}} \quad \forall p, m. \tag{3}\]
+For fixed \(z\), (3) defines a compact convex feasible polytope \(\mathcal{F}_\infty(z) \subset \mathcal{W} \times \mathcal{B}\) checked by a single LP, and replacing the RHS by \(z\,\beta_p\,\sigma_{p,m}^{\mathrm{eff}} + \delta_{\mathrm{grid}}^{\mathrm{outer}}(p, t_m; G)\) defines the \textbf{continuous-measure outer polytope} \(\mathcal{F}_\infty^{\mathrm{outer}}(z)\) containing the image of every continuous feasible ensemble \(\boldsymbol{\mu} \in \mathcal{P}([P_1, \infty])^L\). Because \(\mathcal{F}_\infty(z_1) \subseteq \mathcal{F}_\infty(z_2)\) for \(z_1 \le z_2\), \(z_\infty^* := \inf\{z \ge 0 : \mathcal{F}_\infty(z) \neq \emptyset\}\) (and analogously \(z_{\infty,\mathrm{outer}}^*\)) is computable to tolerance \(\delta\) in \(\lceil\log_2(z_{\mathrm{hi}}/\delta)\rceil\) LP solves.
+\item \textbf{(Theorem 1B --- Exact Per-Peptide \(\ell_2\) / \(\chi_p^2\) SOCP Bijection):} For any fixed per-peptide tolerances \(\rho_p > 0\) (e.g., RMS-normalized \(\rho_p = \rho\sqrt{M_p}\)),
+\[\chi_p^2(b_p, \mathbf{w}) := \|\mathbf{e}_p(b_p, \mathbf{w})\|_2^2 \le \rho_p^2 \quad\Longleftrightarrow\quad \big\|\mathbf{r}_p(\beta_p, \mathbf{w})\big\|_2 \le \rho_p\,\beta_p \quad \forall p. \tag{4}\]
+Each inequality is an exact second-order cone (SOCP) constraint in \((\beta_p, \mathbf{w})\) with zero relaxation gap; minimizing \(\rho\) is exact 1D quasiconvex SOCP bisection.
+\item \textbf{(Theorem 1C --- Non-Convexity of Global \(\chi_{\mathrm{global}}^2\) and Perspective-Cone Sandwich):} The global multi-peptide objective \(\chi_{\mathrm{global}}^2(\boldsymbol{\beta}, \mathbf{w}) := \sum_{p=1}^P \|\mathbf{r}_p(\beta_p, \mathbf{w})\|_2^2 / \beta_p^2\) is \textbf{not} jointly convex in general on \(\mathcal{B} \times \mathcal{W}\): along any two-dimensional slice varying \((u, \beta)\) with nonzero residual \(u \neq 0\), \(g(u,\beta) = u^2/\beta^2\) has Hessian determinant \(\det \nabla^2 g = -4 u^2 / \beta^6 < 0\) (whereas degenerate boundary slices with fixed \(D_{p,m}^{\mathrm{obs}} \equiv 0\) remain convex in \(\beta\) alone). However, since \(0 < \beta_p \le \beta_{p,\max}\) implies \(\beta_p^{-2} \ge (\beta_{p,\max}\beta_p)^{-1} \ge \beta_{p,\max}^{-2}\), the quadratic-over-linear perspective objective
+\[\chi_{\mathrm{persp}}^2(\boldsymbol{\beta}, \mathbf{w}) \;:=\; \sum_{p=1}^P \frac{\|\mathbf{r}_p(\beta_p, \mathbf{w})\|_2^2}{\beta_{p,\max}\,\beta_p} \tag{5}\]
+is \textbf{jointly convex} (an exact rotated second-order cone program in \((\boldsymbol{\beta}, \mathbf{w})\)) and dominates (\(\ge\)) the uniform quadratic lower bound \(\underline{\chi}^2(\boldsymbol{\beta}, \mathbf{w}) := \sum_p \beta_{p,\max}^{-2}\|\mathbf{r}_p\|_2^2\). Its exact minimum \(\chi_{\mathrm{persp}}^{2*}\) and any strictly feasible primal point \((\hat{\boldsymbol{\beta}}, \hat{\mathbf{w}})\) satisfy the optimality sandwich:
+\[\underline{\chi}^{2*} \;\le\; \chi_{\mathrm{persp}}^{2*} \;\le\; \inf_{(\boldsymbol{\beta},\mathbf{w}) \in \mathcal{B} \times \mathcal{W}} \chi_{\mathrm{global}}^2(\boldsymbol{\beta}, \mathbf{w}) \;\le\; \chi_{\mathrm{global}}^2(\hat{\boldsymbol{\beta}}, \hat{\mathbf{w}}). \tag{6}\]
+\item \textbf{(Exported Directed-Rounding Rational Farkas Dual Certificate):} Whenever \(\mathcal{F}_\infty^{\mathrm{outer}}(z_{\mathrm{cert}}) = \emptyset\), Farkas' Lemma (Farkas, 1902) yields explicit nonnegative dual multipliers \((\mathbf{y} \ge 0, \boldsymbol{\nu})\) (sparse in all our exported certificates) certifying infeasibility at the downward-rounded decimal threshold \(z_{\mathrm{cert}}\); our fail-closed companion checker (\texttt{scripts/\allowbreak{}verify\_\allowbreak{}farkas\_\allowbreak{}rational.py}) validates all receipt indices and types before arithmetic, evaluates exact rational arguments \(u = k_i^{\mathrm{int}} t_m / P_g\) in 50-digit \texttt{decimal.Decimal} arithmetic converted to outward directed rational intervals (\texttt{fractions.Fraction}), and verifies nonnegativity, worst-case signed outer reduced-cost signs, and strict positive rational dual margin on the fixed preprocessed inputs.
+\end{enumerate}
+\end{thm}
+
+\begin{proof}
+Multiplying \(|\mathbf{d}_p^{\mathrm{obs}} - \beta_p^{-1}\mathbf{A}_p\mathbf{w}| \le z \boldsymbol{\sigma}_p^{\mathrm{eff}}\) (or its outer-slack relaxation) and \(\|\boldsymbol{\Sigma}_p^{-1/2}(\mathbf{d}_p^{\mathrm{obs}} - \beta_p^{-1}\mathbf{A}_p\mathbf{w})\|_2 \le \rho_p\) by \(\beta_p > 0\) yields (3) and (4); Lemma 2.1 implies any continuous feasible \(\boldsymbol{\mu}\) maps into \(\mathcal{F}_\infty^{\mathrm{outer}}(z)\). For Theorem 1C, \(\partial_{uu} g = 2\beta^{-2}\), \(\partial_{u\beta} g = -4u\beta^{-3}\), and \(\partial_{\beta\beta} g = 6u^2\beta^{-4}\) give \(\det \nabla^2 g = -4u^2\beta^{-6} < 0\) for \(u \neq 0\), while \((\mathbf{u}, \beta) \mapsto \|\mathbf{u}\|_2^2/\beta\) is the convex perspective of \(\|\mathbf{u}\|_2^2\) on \(\beta > 0\) (\(t\beta \ge \|\mathbf{u}\|_2^2\)), yielding (6) term-by-term since \(\beta_{p,\max} \ge \beta_p > 0\). Strong LP duality yields the Farkas certificate whenever \(\mathcal{F}_\infty^{\mathrm{outer}}(z_{\mathrm{cert}}) = \emptyset\).
+\end{proof}
+
+\begin{thm}{Corollary 1D}[Residue-Level Nonuniform-\(b_i\) Sub-Probability Linear Model]
+Suppose individual amides carry arbitrary unknown residue-specific retention fractions \(m_i := f_{\mathrm{D}_2\mathrm{O}}(1 - b_i) \in [m_{\min}, m_{\max}] \subset (0, 1]\) shared across overlapping peptides (relaxing intra-peptide uniformity; Konermann \& Scrosati, 2024). Defining the nonnegative sub-probability measure \(\tilde{\mu}_i := m_i \mu_i\) (weights \(\tilde{\mathbf{w}}_i \ge 0\) with \(\mathbf{1}^\top \tilde{\mathbf{w}}_i = m_i \in [m_{\min}, m_{\max}]\)) renders \(D_{p,m}^{\mathrm{obs}} = \sum_{i \in \mathcal{I}_p}\sum_g (1 - e^{-k_i^{\mathrm{int}} t_m/P_g})\tilde{w}_{i,g} + \epsilon_{p,m}\) \textbf{exact and linear} in \(\tilde{\mathbf{w}}\) directly without reciprocal scaling. On paired apo/holo datasets, \((1 - \delta_{\mathrm{LC}})\tilde{\mathbf{w}}_i^{(0)} \le \tilde{\mathbf{w}}_i^{(1)} \le (1 + \delta_{\mathrm{LC}})\tilde{\mathbf{w}}_i^{(0)}\) on distal residues provides a conservative linear outer (superset) relaxation of uniform scalar LC drift \(m_i^{(1)}/m_i^{(0)} \in [1 - \delta_{\mathrm{LC}}, 1 + \delta_{\mathrm{LC}}]\).
+\end{thm}
+
+\emph{Scope of Back-Exchange Models.} Theorem 1 allows \emph{peptide-specific} chromatographic retention differences across overlapping peptides (\(\beta_p \neq \beta_{p'}\)) while assuming uniform back-exchange within each peptide; Corollary 1D allows arbitrary \emph{intra-peptide} nonuniformity (\(b_i \neq b_j\)) while assuming residue-consistent retention \(m_i\) across overlapping peptides. Importantly, \textbf{neither} feasible set encompasses simultaneous \textbf{peptide-and-residue-coupled} back-exchange \(b_{p,i}\): for example, two peptides covering the same two amides with distinct intrinsic rates and respective retention profiles \((0.6, 0.9)\) and \((0.9, 0.6)\) produce non-proportional uptake curves outside both the peptide-scalar model (which requires proportionality) and the residue-consistent model (which requires equality). We evaluate both models empirically on live data in Section 4.2 and stress-test coupled \(b_{p,i}\) perturbations directly in Section 3.2.
+
+\subsection{Zero-FD Structural Pocket-Shielding Null Polytope (Theorem 2)}
+
+\begin{thm}{Theorem 2}[Zero-FD Structural Pocket-Shielding Null Polytope and Farkas Incompatibility Certificate]
+Given continuous-labeling apo (\(s=0\)) and holo (\(s=1\)) HDX-MS datasets under a specified local-shielding null hypothesis---the exponential-mixture forward model (1), shared random-coil intrinsic rates \(k_i^{\mathrm{int}}\) across states, a single binding site with structural contact shell \(S_{\mathrm{pocket}}(R_c) \subseteq \{1, \dots, L\}\) (all residues having any heavy atom within radius \(R_c\) of a bound ligand or protein partner), the stated recovery model and box \([\beta_{\min}, \beta_{\max}]\), and simultaneous working residual bounds \(\sigma_{p,m}^{\mathrm{eff}}\)---define the local-shielding null feasible set \(\mathcal{K}_{\mathrm{local}}(S_{\mathrm{pocket}}(R_c))\) by enforcing
+\[\mu_i^{(1)} = \mu_i^{(0)} \quad \forall i \notin S_{\mathrm{pocket}}(R_c), \tag{7}\]
+while allowing pocket-shell ensembles \(\mu_i^{(0)}, \mu_i^{(1)} \in \mathcal{P}([P_{\min}, \infty])\) (\(i \in S_{\mathrm{pocket}}(R_c)\)) to vary arbitrarily and allowing unknown peptide recoveries \(\beta_p^{(0)}, \beta_p^{(1)} \in [\beta_{\min}, \beta_{\max}]\) to satisfy either \textbf{matched-LC} (\(|\beta_p^{(1)} - \beta_p^{(0)}| \le \delta_{\mathrm{LC}}\beta_p^{(0)}\), two linear inequalities) or \textbf{completely independent} (\(\beta_p^{(1)}\) decoupled from \(\beta_p^{(0)}\)) bounds. Because every coupling constraint is linear, Theorems 1A--1C and Lemma 2.1 apply verbatim. Provided \textbf{both} individual states pass single-state mixture-model consistency, infeasibility of the continuous-measure outer polytope \(\mathcal{K}_{\mathrm{local}}^{\mathrm{outer}}(S_{\mathrm{pocket}}(R_c); z_{\mathrm{cert}})\) yields an exported LP Farkas certificate proving \textbf{standardized incompatibility} (at max-residual scale \(z_{\mathrm{cert}}\) in units of \(\sigma_{p,m}^{\mathrm{eff}}\)) with the specified local-shielding null, without FD controls or deconvolution priors.
+\end{thm}
+
+\emph{Conditional Scope and Single-State Guardrail.} Rejecting \(\mathcal{K}_{\mathrm{local}}^{\mathrm{outer}}\) certifies incompatibility with the \textbf{joint specified null}, not uniquely identified distal conformational remodeling in isolation: besides true allostery or an unmodeled secondary distal binding site, any state-dependent violation of the shared-rate or recovery assumptions can also break feasibility (for instance, unchanged protection with a twofold shift in \(k_i^{\mathrm{int}}\) yields curves \(1 - e^{-t}\) and \(1 - e^{-2t}\) whose ratio \(1 + e^{-t}\) is non-constant, so both states fit separately yet cannot be reconciled by constant \(\beta_p\)). Likewise, if either state violates single-state mixture-model consistency at \(z_{\mathrm{base}} > 0\), any joint null inherits \(z_{\mathrm{local}} \ge \max(z_{\mathrm{base}}^{(0)}, z_{\mathrm{base}}^{(1)})\). Checking single-state baselines on \textbf{every} state prevents single-state incompatibilities from being misattributed to ligand-induced remodeling (demonstrated on both apo Nucb2 and eEF1B \(\alpha\beta\gamma\) in Section 4.2).
+
+\subsection{Back-Exchange-Immune Poisson--Binomial Variance Ceiling (Theorem 3)}
+
+\begin{thm}{Theorem 3}[Back-Exchange-Immune Population Variance Ceiling for Mutually Independent Retained-Deuterium Indicators]
+Let peptide \(p\) contain \(N_p \ge 1\) exchangeable backbone amides whose retained-deuterium indicators \(Y_i \sim \mathrm{Bern}(q_i)\) (\(q_i := f_{\mathrm{D}_2\mathrm{O}}\,p_i(t)(1 - b_i)\)) at labeling time \(t\) are \textbf{mutually independent} across \(i \in \mathcal{I}_p\), with arbitrary heterogeneous exchange probabilities \(p_i(t) \in [0, 1]\) and arbitrary fixed heterogeneous residue-specific back-exchange fractions \(b_i \in [0, 1]\). Let \(X_p(t) = \sum_{i \in \mathcal{I}_p} Y_i\) have mean \(\mu_D := \mathbb{E}[X_p(t)] = \sum_i q_i\). Then
+\[\mathrm{Var}\big(X_p(t)\big) \;=\; \sum_{i \in \mathcal{I}_p} q_i(1 - q_i) \;=\; \mu_D\!\left(1 - \frac{\mu_D}{N_p}\right) - \sum_{i \in \mathcal{I}_p}\!\left(q_i - \frac{\mu_D}{N_p}\right)^2 \;\le\; \mu_D\!\left(1 - \frac{\mu_D}{N_p}\right), \tag{8}\]
+with equality if and only if all \(q_i = \mu_D / N_p\). Consider an additive-background isotopic envelope model \(M_{\mathrm{obs}}(t) = B(t) + \Delta m_{\mathrm{DH}}\,X_p(t)\) (\(\Delta m_{\mathrm{DH}} = 1.006277\text{ Da}\)), where the combined background \(B(t) := M_{\mathrm{nat}} + \epsilon_{\mathrm{inst}}(t)\) has invariant variance \(\mathrm{Var}(B(t)) = \mathrm{Var}(B(0))\), zero covariance \(\mathrm{Cov}(B(t), X_p(t)) = 0\), and matched undeuterated mean \(\mathbb{E}[B(t)] = \mathbb{E}[B(0)]\) so that \(\bar D_p(t) := (\mathbb{E}[M_{\mathrm{obs}}(t)] - \mathbb{E}[M_{\mathrm{obs}}(0)])/\Delta m_{\mathrm{DH}} = \mu_D\). Since no label is present at \(t=0\) (\(X_p(0)=0\), so \(M_{\mathrm{obs}}(0)=B(0)\)), subtracting the undeuterated envelope variance then yields the back-exchange-immune necessary population condition for mutually independent indicators:
+\[\Delta\mathrm{Var}_p(t) \;:=\; \frac{\mathrm{Var}\big(M_{\mathrm{obs}}(t)\big) - \mathrm{Var}\big(M_{\mathrm{obs}}(0)\big)}{\Delta m_{\mathrm{DH}}^2} \;\le\; \bar D_p(t)\!\left(1 - \frac{\bar D_p(t)}{N_p}\right). \tag{9}\]
+\end{thm}
+
+\begin{proof}
+Expanding \(\sum_{i=1}^{N_p}(q_i - \bar q)^2 = \sum_i q_i^2 - N_p \bar q^2 \ge 0\) with \(\bar q = \mu_D/N_p\) gives \(\sum q_i(1-q_i) = \mu_D(1 - \mu_D/N_p) - \sum(q_i - \bar q)^2 \le \mu_D(1 - \mu_D/N_p)\) (Hoeffding, 1956). Zero covariance \(\mathrm{Cov}(B(t), X_p(t)) = 0\) and \(\mathrm{Var}(B(t)) = \mathrm{Var}(B(0)) = \mathrm{Var}(M_{\mathrm{obs}}(0))\) give \(\mathrm{Var}(M_{\mathrm{obs}}(t)) - \mathrm{Var}(M_{\mathrm{obs}}(0)) = \Delta m_{\mathrm{DH}}^2\,\mathrm{Var}(X_p(t))\), yielding (9).
+\end{proof}
+
+\emph{Physical Scope, Additive Approximation, and Confounders.} Violating (9) certifies \textbf{failure of mutual independence among retained-deuterium indicators}---not uniquely EX1 unfolding. Two distinct physical mechanisms break mutual independence: (i) \textbf{cooperative EX1/EXX unfolding}, where residues share stochastic open-state dwell times; and (ii) \textbf{slowly interconverting or static multi-conformer EX2 mixtures}, where exchange is conditionally EX2 within each conformer but positively correlated across amides through the latent conformer state (for instance, a \(50{:}50\) mixture of two conformers with \(N_p = 10\) amides at \(q = 0.9\) vs.~\(0.1\) has \(\mu_D = 5.0\) and \(\mathrm{Var}(X_p) = 16.9 > 2.5\), or \(0.82 > 0.50\) for \(N_p = 2\)). On real mass spectra, deuteration replaces \(^{1}\mathrm{H}\) (natural \(^{2}\mathrm{H}\) abundance \(\approx 1.15\times 10^{-4}\)) rather than adding an independent mass to a fixed hydrogen atom; the additive-background approximation ignores this \(O(10^{-4} N_p)\) natural-\(^{2}\mathrm{H}\) depletion term, which is negligible relative to \(\Delta\mathrm{Var}_p \sim O(1)\). Experimental confounders---chromatographic carry-over (Largy \& Ranz, 2023), drift in combined background variance \(\mathrm{Var}(B(t)) \neq \mathrm{Var}(B(0))\), and molecule-to-molecule correlated spray/back-exchange variance \(f_{\mathrm{D}_2\mathrm{O}}^2\,\mathrm{Var}(B_{\mathrm{spray}})(\sum p_i)^2\) (the between-molecule variance of the conditional mean, distinct from excess over the independent-indicator variance)---must also be monitored. When an FD control is acquired under an \textbf{identical common retention law, isotope fraction, and combined background variance} as the labeled target acquisition, \(\mathrm{Var}(M_{\mathrm{FD}}) - \mathrm{Var}(M_0)\) provides an empirical diagnostic upper scale for this correlated spray term (otherwise, an independent spray-variance measurement is required, since a deterministic-retention FD acquisition cannot bound stochastic retention variability in the target run).
+
+\subsection{Regularization-Free Protection-Score Bounds, Blindness Twins, BV-Surrogate Audits, \& Co-Design (Theorems 4--5)}
+
+\begin{thm}{Theorem 4}[Minimax Log-Protection Scores, Blindness-Twin Sufficiency, \& Scanned-Grid BV-Surrogate Audit]
+\leavevmode
+\begin{enumerate}
+\item \textbf{(Part 4A --- Exact Minimax Residue Log-Protection Scores):} On a finite grid \(\{P_1, \dots, P_G\}\), define the residue log-protection score \(\langle \Delta G_i^{\mathrm{score}}\rangle(\mathbf{w}) := RT \sum_{g=1}^G w_{i,g}\ln P_g\). Because \(\langle \Delta G_i^{\mathrm{score}}\rangle\) is linear in \(\mathbf{w}\), minimizing and maximizing it over \(\mathcal{F}_\infty(z)\) yields exact regularization-free worst-case bounds \([\Delta G_i^{\mathrm{score},\min}, \Delta G_i^{\mathrm{score},\max}]\) on the specified finite grid. (Under a pre-equilibrated two-state convention \(P = 1/p_{\mathrm{open}}\), the exact equilibrium opening free energy is \(RT\ln(P - 1)\) for \(P > 1\), approximated by \(RT\ln P\) in the rare-opening limit \(P \gg 1\); because our grid includes \(P_{\min} = 0.5 < 1\) as a rate-uncertainty allowance, we interpret \(RT\,\mathbb{E}[\ln P]\) as a log-protection score rather than an exact thermodynamic \(\Delta G_{\mathrm{op}}\).)
+\item \textbf{(Part 4B --- Sufficient Graph-Theoretic Condition for Exact Blindness Twins):} Define the peptide-incidence equivalence relation on covered exchangeable residues \(\bigcup_p \mathcal{I}_p\) by \(i \sim j \iff \{p : i \in \mathcal{I}_p\} = \{p : j \in \mathcal{I}_p\}\), partitioning \(\bigcup_p \mathcal{I}_p\) into equivalence classes \(\mathcal{C}_1, \dots, \mathcal{C}_Q\). Whenever \(|\mathcal{C}_q| \ge 2\) and \(i, j \in \mathcal{C}_q\) satisfy \(k_{\mathrm{lo}} := \max(k_i^{\mathrm{int}}, k_j^{\mathrm{int}})/P_{\max} \le \min(k_i^{\mathrm{int}}, k_j^{\mathrm{int}})/P_{\min}\), any swap of effective exchange-rate distributions \(\tilde\mu_i(k) \leftrightarrow \tilde\mu_j(k)\) supported on \([k_{\mathrm{lo}}, \min(k_i^{\mathrm{int}}, k_j^{\mathrm{int}})/P_{\min}]\) leaves every true peptide uptake \(D_p^{\mathrm{true}}(t)\) identically invariant (\(0\) discrepancy at all \(t > 0\) and all peptide-scalar back-exchange levels \(\beta_p\); note that residue-specific \(m_i \neq m_j\) under Corollary 1D is not invariant under swapping \(k\) alone).
+\item \textbf{(Part 4C --- Back-Exchange-Invariant Scanned-Grid Audit of a Best--Vendruscolo Contact Surrogate):} Given heavy-atom burial contacts \(N_c(i)\) (heavy atoms within \(6.5\text{ \AA}\) of backbone amide \(\mathrm{N}_i\), \(|j-i| > 2\)) and polar oxygen H-bond surrogate contacts \(N_h(i)\) (oxygen atoms within \(3.5\text{ \AA}\) of \(\mathrm{N}_i\), \(|j-i| > 2\); a heavy-atom surrogate for Best \& Vendruscolo's \(2.4\text{ \AA}\) \(\mathrm{H}\cdots\mathrm{O}\) criterion; Best \& Vendruscolo, 2006; Lee et al., 2022), fix \((\beta_c, \beta_h)\), compute the clipped midpoint \(\ln P_i^{\mathrm{mid}} := \mathrm{clip}(\beta_c N_c(i) + \beta_h N_h(i),\, 0,\, 30)\), and define the protection interval \([P_i^{\mathrm{lo}}, P_i^{\mathrm{hi}}]\) via \(\ln P_i^{\mathrm{lo}} = \mathrm{clip}(\ln P_i^{\mathrm{mid}} - \Delta,\, \ln P_{\min},\, 32)\) and \(\ln P_i^{\mathrm{hi}} = \mathrm{clip}(\ln P_i^{\mathrm{mid}} + \Delta,\, \ln P_{\min},\, 32)\) (\(P_{\min} = 0.5\), \(\Delta \in \{0, 2.0\}\), total unclipped width \(e^{2\Delta} = e^4 \approx 54.6\times\)). Let \(D_{p,m}^{\mathrm{lo}} := \sum_{i \in \mathcal{I}_p}(1 - e^{-k_i^{\mathrm{int}} t_m / P_i^{\mathrm{hi}}})\) and \(D_{p,m}^{\mathrm{hi}} := \sum_{i \in \mathcal{I}_p}(1 - e^{-k_i^{\mathrm{int}} t_m / P_i^{\mathrm{lo}}})\). For \(\Delta > 0\), requiring \(D_{p,m}^{\mathrm{pred}} \in [D_{p,m}^{\mathrm{lo}}, D_{p,m}^{\mathrm{hi}}]\) at each \((p, m)\) independently is a \textbf{timewise outer relaxation} of fitting a single static residue profile across all peptides and times. For every peptide \(p\) and tolerance \(z \ge 0\), existence of a continuous \(\beta_p \in [\beta_{\min}, \beta_{\max}]\) satisfying \(|D_{p,m}^{\mathrm{obs}} - \beta_p^{-1} D_{p,m}^{\mathrm{pred}}| \le z\sigma_{p,m}^{\mathrm{eff}}\) is equivalent---with zero division-by-zero or cutoff error---to the exact undivided linear system
+\[\beta_p\big(D_{p,m}^{\mathrm{obs}} + z\sigma_{p,m}^{\mathrm{eff}}\big) \;\ge\; D_{p,m}^{\mathrm{lo}}, \qquad \beta_p\big(D_{p,m}^{\mathrm{obs}} - z\sigma_{p,m}^{\mathrm{eff}}\big) \;\le\; D_{p,m}^{\mathrm{hi}} \qquad \forall m = 1, \dots, M_p, \tag{10}\]
+intersected with \(\beta_p \in [\beta_{\min}, \beta_{\max}]\). Minimizing \(z\) yields the exact continuous-\(\beta_p\) discrepancy \(Z_{\mathrm{BV}}(\beta_c, \beta_h)\) at each fixed \((\beta_c, \beta_h)\) with zero \(\beta_p\)-discretization error. Scanning \((\beta_c, \beta_h)\) on a discrete \(37 \times 37\) grid over \([0.10, 1.00] \times [0.50, 5.00]\) (and evaluating \(1{,}000\)-frame independent isotropic Gaussian \(\pm 2.0\text{ \AA}\) RMSD atom-jitter contacts \(\ln P_i^{\mathrm{jit}} = \beta_c\langle N_c(i)\rangle_{1000} + \beta_h\langle N_h(i)\rangle_{1000}\) with a \(16\text{ \AA}\) neighbor prefilter) provides a \textbf{box-conditional scanned-grid audit} of this defined BV-style contact surrogate (not a continuous-rectangle cell bound, a global non-convex Farkas dual over \((\beta_c, \beta_h)\), or a refutation of the atomic coordinates themselves).
+\end{enumerate}
+\end{thm}
+
+\begin{thm}{Theorem 5}[Weak Monotonicity of Residue Blindness Under Nonempty True Superset Augmentation]
+Let \(\mathcal{F}_\infty^{\mathrm{old}}(z) \subset \mathcal{W} \times \mathcal{B}_{\mathrm{old}}\) be the feasible polytope of an existing peptide--timepoint experiment at fixed tolerance \(z\). Suppose new peptides \(p_{\mathrm{new}}\) (introducing new nuisance variables \(\beta_{p_{\mathrm{new}}} \in [\beta_{\min}, \beta_{\max}]\)), new timepoints \(t_{M+1}\), and/or additional linear calibration constraints on existing variables (such as FD-anchor box bounds on \(\beta_p\)) are \textbf{added without removing or modifying any existing peptide or timepoint}, yielding a \textbf{nonempty} polytope \(\mathcal{F}_\infty^{\mathrm{new}}(z) \neq \emptyset\) in \(\mathcal{W} \times \mathcal{B}_{\mathrm{old}} \times \mathcal{B}_{\mathrm{add}}\). Then \(\mathrm{proj}_{\mathcal{W}}\big(\mathcal{F}_\infty^{\mathrm{new}}(z)\big) \subseteq \mathrm{proj}_{\mathcal{W}}\big(\mathcal{F}_\infty^{\mathrm{old}}(z)\big)\), whence every worst-case residue log-protection interval width \(W_i := \Delta G_i^{\mathrm{score},\max} - \Delta G_i^{\mathrm{score},\min}\) satisfies \textbf{weak monotonicity} \(W_i^{\mathrm{new}} \le W_i^{\mathrm{old}}\) for all \(i = 1, \dots, L\). Ground-truth containment \(\mathbf{w}^* \in \mathrm{proj}_{\mathcal{W}}(\mathcal{F}_\infty^{\mathrm{new}}(z))\) (and thus non-emptiness) is preserved conditional on the true original parameters \((\mathbf{w}^*, \boldsymbol{\beta}_{\mathrm{old}}^*)\) satisfying any added calibration constraints and any newly added observations also satisfying \(|e_{p,m}| \le z\).
+\end{thm}
+
+\begin{proof}
+Every \((\mathbf{w}, \boldsymbol{\beta}_{\mathrm{old}}, \boldsymbol{\beta}_{\mathrm{add}}) \in \mathcal{F}_\infty^{\mathrm{new}}(z)\) satisfies all original constraints on \((\mathbf{w}, \boldsymbol{\beta}_{\mathrm{old}})\), so \((\mathbf{w}, \boldsymbol{\beta}_{\mathrm{old}}) \in \mathcal{F}_\infty^{\mathrm{old}}(z)\) and thus \(\mathbf{w} \in \mathrm{proj}_{\mathcal{W}}(\mathcal{F}_\infty^{\mathrm{old}}(z))\). Shrinking a nonempty feasible set of \(\mathbf{w}\) cannot increase \(\max \langle \Delta G_i^{\mathrm{score}}\rangle\) or decrease \(\min \langle \Delta G_i^{\mathrm{score}}\rangle\), giving \(W_i^{\mathrm{new}} \le W_i^{\mathrm{old}}\).
+\end{proof}
+
+\emph{Superset and Finite-Design Nuances.} Two caveats are essential: (1) \textbf{Replacement vs.~superset:} \emph{replacing} an uncut peptide by cleaved fragments under \(n_{\mathrm{skip}} = 2\) can remove amide coverage (cleaving peptide \texttt{1-6} at \texttt{3\textbar{}4} drops exchangeable amides \(4\) and \(5\)), so Theorem 5 applies strictly to true supersets retaining all existing peptides and timepoints, not replacement designs; and (2) \textbf{True-uptake symmetry vs.~observational identification:} bisecting an equivalence class \(\mathcal{C}_q\) with an added peptide breaks the guaranteed \textbf{true-uptake swap symmetry} of Theorem 4B, but with unknown recovery \(\beta_{p_{\mathrm{new}}}\) need not remove finite-design observational ambiguity (for example, at a single timepoint where two residues contribute \(0.4\) and \(0.6\), an added peptide covering only the first residue with observation \(0.4\) is fit identically by the original state with \(\beta = 1.0\) and the swapped state with \(\beta = 1.5\), both inside \([\beta_{\min}, \beta_{\max}]\)).
+
+
+\section{Curated Continuous-Labeling Corpus, Unit Tests, and Hostile Null Diagnostics}
+
+\subsection{Forensic Schema Curation Across Public HDX-MS Archives}
+
+A pre-analysis audit of upstream public HDX-MS repositories exposed four silent schema traps that contaminate automated pipelines if unfiltered:
+
+\begin{enumerate}
+\def\labelenumi{\arabic{enumi}.}
+\tightlist
+\item
+  \textbf{Hidden FD controls inside continuous states:} In \emph{E. coli} SecA (Pucha\l{}a et al., 2020, 2026; Krishnamurthy et al., 2022), \texttt{1440.000122\ min} entries inside \texttt{SecA\ wt} correspond to an experimental FD control (\texttt{apo3-FD1}), not a 24-hour labeling timepoint; excluding these \(552\) rows leaves exact matched continuous timepoints \([0.167, 0.5, 1.0, 2.0, 5.0, 10.0, 30.0]\text{ min}\) across all \(183\) common peptides while yielding two experimental FD controls (6M urea denatured and \texttt{apo3-FD1}). Note that \texttt{SecA\ wt} and \texttt{SecA\ wt\ ADP} in the public HaDeX2 file were acquired roughly eight months apart, motivating our explicit evaluation of completely decoupled \(\beta_p^{\mathrm{ADP}} \neq \beta_p^{\mathrm{wt}}\) alongside matched-LC (\(\pm 3\%\)) in Section 4.2.
+\item
+  \textbf{Embedded undeuterated (\texttt{IN}) and maximally deuterated (\texttt{OUT}) controls:} In human CD160 \(\pm\) HVEM (Kuncewicz et al., 2019; Pucha\l{}a et al., 2026), \texttt{Exposure\ =\ 0.001\ min} encodes the undeuterated \texttt{IN} control (\(167\) rows excluded), whereas \texttt{1440\ min} is a genuine 24-hour continuous timepoint (making CD160 a pure zero-FD dataset). In eEF1B \(\alpha/\alpha\gamma/\alpha\beta\gamma\), Nucb2 \(\pm\) \(\mathrm{Ca}^{2+}\), and lysenin (Pucha\l{}a et al., 2022), \texttt{0.001}/\texttt{0.01\ min} encode \texttt{IN} controls and \texttt{1440\ min} encodes experimental \texttt{OUT}/\texttt{FD} controls (\(1{,}051\), \(1{,}933\), and \(469\) control rows separated cleanly).
+\item
+  \textbf{Pulse-labeling vs.~continuous-labeling firewall:} Metadata inspection for SecB--MBP (Roussel et al., 2025) and PpiA/PpiB confirmed that their exposure column indexes refolding time prior to a fixed short deuterium pulse rather than continuous labeling time \(t\); these were excluded from Theorem 1.
+\item
+  \textbf{Structural residue numbering offsets \& intrinsic-rate conditions:} Direct sequence-to-PDB alignment verified a \(+26\) residue offset in the single-chain fusion crystal structure of CD160--HVEM (PDB 6NG3, Chain A residues \(27\)--\(144\) for CD160 and \(1039\)--\(1143\) for HVEM; Liu et al., 2019), selenomethionine (\texttt{MSE}, including active-site \texttt{MSE\ 102}) coordinates in \emph{E. coli} SecA--ATP (PDB 2FSG; Papanikolau et al., 2007), tight dimers \(\{A,B\}\) and \(\{C,D\}\) in \emph{E. coli} SecB tetramer (PDB 1QYN; Dekker et al., 2003), and a \(+1\) initiator-Met cleavage offset in both AlphaFold-DB v6 (\texttt{AF-P24534-F1-model\_\allowbreak{}v6}) and the structural model (\texttt{Model\_\allowbreak{}eEF1Balpha}) of human eEF1B\(\alpha\) (\(221/221 = 100.0\%\) exact match). Following PyHDX/HaDeX2 defaults, intrinsic rates \(k_i^{\mathrm{int}}\) are evaluated with fixed \(\mathrm{p}K_D = 15.05\) at \(\mathrm{pH}_{\mathrm{read}} = 8.0, T = 30\,^\circ\mathrm{C}\) (\(90\%\ \mathrm{D}_2\mathrm{O}\)) for \emph{E. coli} SecB (Smit et al., 2021) and \(\mathrm{pH}_{\mathrm{read}} = 7.0, T = 25\,^\circ\mathrm{C}\) (\(90\%\ \mathrm{D}_2\mathrm{O}\)) for the remaining HaDeX2 datasets.
+\end{enumerate}
+
+The resulting curated \textbf{six-protein live continuous-labeling corpus} comprises: (1) \emph{E. coli} SecA \(\pm\) ADP (\(183\) common peptides, PDB 2FSG \& monomer model, AlphaFold-DB \texttt{P10408}, 2 hidden FD controls); (2) \emph{E. coli} SecB WT/dimer (\(63\) apo / \(44\) common peptides, PDB 1QYN, AlphaFold-DB \texttt{P0AG86}, hidden FD); (3) human CD160 \(\pm\) HVEM (\(41\) peptides, PDB 6NG3, AlphaFold-DB \texttt{O95971}, zero FD); (4) human eEF1B \(\alpha/\alpha\gamma/\alpha\beta\gamma\) (\(106\) peptides, monomer model, AlphaFold-DB \texttt{P24534}, hidden FD); (5) Nucb2 \(\pm\) \(\mathrm{Ca}^{2+}\) (\(108\) peptides, hidden FD); and (6) lysenin (\(67\) total / \(64\) FD-matched peptides, hidden FD). We additionally include the public \texttt{HDXer} BPTI tutorial files (\texttt{BPTI\_\allowbreak{}Intrinsic\_\allowbreak{}rates.dat}, \texttt{BPTI\_\allowbreak{}expt\_\allowbreak{}PFs.dat}, \texttt{BPTI\_\allowbreak{}expt\_\allowbreak{}dfracs.dat}; Bradshaw et al., 2020; Lee et al., 2022) strictly as a \textbf{synthetic single-residue round-trip check} (Section 6.1), and a fifth AlphaFold-DB v6 structure (\texttt{AF-P03023-F1-model\_\allowbreak{}v6}) strictly for the held-out \emph{E. coli} LacI core in-silico co-design benchmark (Section 6.2). All \(20\) bundled public upstream files are packaged inside the offline-replayable companion archive with pinned checksums.
+
+\subsection{Scenario-Specific Hostile Null Diagnostics}\label{sec:hostile}
+\begin{figure}[t]
+\centering
+\includegraphics[width=\textwidth]{figs/fig1_crystal_shell_specificity_and_blind_fd.pdf}
+\caption{(A) Finite-grid (\(G = 64\)) crystal-shell sweep of the local-shielding null for the live systems of Section~\ref{sec:certs}. (B) Blind recovery intervals versus withheld experimental FD controls (Section~\ref{sec:blindfd}).}\label{fig:shell}
+\end{figure}
+
+
+Unit tests, solver guards, and the exact grid and solver settings used by every module are collected in Appendix \ref{app:impl}.
+
+\textbf{Scenario-Specific Hostile Null Diagnostics.}
+\begin{figure}[t]
+\centering
+\includegraphics[width=\textwidth]{figs/fig2_hostile_controls_and_ex1_power.pdf}
+\caption{(A) Scenario-specific hostile null diagnostics on the live SecB map (Section~\ref{sec:hostile}); in the nonuniform-\(b_{p,i}\) bars the noise level of each stratum is given in the axis label. (B) Oracle-assisted excess-variance diagnostic \(Z_{\mathrm{EX1}}\) across the 30-cell CTMC map (Section~\ref{sec:variance}); cells show the median and the fraction of 20 replicates exceeding \(+5\).}\label{fig:hostile}
+\end{figure}
+ Throughout this paper, \(Z_\infty = \max_{p,m} |e_{p,m}|\) denotes a \textbf{standardized max-residual discrepancy} (in multiples of the working scale \(\sigma_{p,m}^{\mathrm{eff}}\)), \emph{not} a single-test Gaussian \(z\)-score or tail probability. Its null distribution depends on map size \((P, M)\) and noise scale \(\sigma_{p,m}^{\mathrm{eff}}\). We benchmark scenario-specific exceedance behavior on a deterministic, CPU-portable suite built on the live \emph{E. coli} SecB map (\(P = 63\) peptides, \(M = 6\) timepoints, \(N_{\mathrm{obs}} = 378\) per state / \(756\) paired observations; \(\sigma_{\mathrm{rep}} = 0.03\text{ Da}\), \(\sigma_{\mathrm{sys}} \in \{0.05, 0.10\}\text{ Da}\), \(\sigma_{\mathrm{total}} = 0.0583\text{ Da}\) at \(0.05\text{ Da}\); pocket residues \(40\text{--}69\); \texttt{results/\allowbreak{}hostile\_\allowbreak{}mc\_\allowbreak{}calibration.json} and \texttt{results/\allowbreak{}nonuniform\_\allowbreak{}bi\_\allowbreak{}stress\_\allowbreak{}results.json}):
+
+{\scriptsize\setlength{\tabcolsep}{3pt}
+\begin{longtable}[]{@{}
+  >{\raggedright\arraybackslash}p{(\columnwidth - 12\tabcolsep) * \real{0.2000}}
+  >{\raggedright\arraybackslash}p{(\columnwidth - 12\tabcolsep) * \real{0.1900}}
+  >{\raggedleft\arraybackslash}p{(\columnwidth - 12\tabcolsep) * \real{0.0700}}
+  >{\raggedleft\arraybackslash}p{(\columnwidth - 12\tabcolsep) * \real{0.1000}}
+  >{\raggedleft\arraybackslash}p{(\columnwidth - 12\tabcolsep) * \real{0.1200}}
+  >{\raggedleft\arraybackslash}p{(\columnwidth - 12\tabcolsep) * \real{0.1000}}
+  >{\raggedleft\arraybackslash}p{(\columnwidth - 12\tabcolsep) * \real{0.2200}}@{}}
+\toprule\noalign{}
+\begin{minipage}[b]{\linewidth}\raggedright
+Scenario-Specific Hostile Null Diagnostic
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+Perturbations Injected (\(P=63, M=6\))
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedleft
+Trials
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedleft
+Median \(Z_\infty\)
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedleft
+95th / 99th \%ile
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedleft
+Max \(Z_\infty\)
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedleft
+Exceedances \(>3.5\) / \(>5\) (95\% CP UB)
+\end{minipage} \\
+\midrule\noalign{}
+\endhead
+\bottomrule\noalign{}
+\endlastfoot
+Single-State Mixture Null (\(0.05\text{ Da}\)) & \(b_p \sim U[0.15, 0.45]\), \(\pm 30\%\) \(k_i^{\mathrm{int}}\) & 500 & 1.434 & 1.873 / 2.181 & 2.903 & \textbf{0 / 500} / \textbf{0 / 500} (\(\le 0.74\%\)) \\
+Pocket-Only Local Null (\(0.05\text{ Da}\)) & \(b_p \sim U[0.15, 0.45]\), \(\pm 30\%\) \(k_i^{\mathrm{int}}\), \(1.5\%\) LC drift & 500 & 1.739 & 2.136 / 2.402 & 2.903 & \textbf{0 / 500} / \textbf{0 / 500} (\(\le 0.74\%\)) \\
+Nonuniform \(b_{p,i}\) (\(\Delta b = \pm 0.05\), \(0.05\)/\(0.10\text{ Da}\)) & \(b_{p,i} \sim U[b_p \pm 0.05]\), \(\pm 30\%\) \(k_i^{\mathrm{int}}\) & 50 + 50 & 1.75 / 1.86 & 2.25 / 2.45 & 2.38 / 3.19 & \textbf{0 / 100} / \textbf{0 / 100} (\(\le 3.62\%\)) \\
+Nonuniform \(b_{p,i}\) (\(\Delta b = \pm 0.10\), \(0.05\)/\(0.10\text{ Da}\)) & \(b_{p,i} \sim U[b_p \pm 0.10]\), \(\pm 30\%\) \(k_i^{\mathrm{int}}\) & 50 + 50 & 1.76 / 1.83 & 2.14 / 2.25 & 2.29 / 2.30 & \textbf{0 / 100} / \textbf{0 / 100} (\(\le 3.62\%\)) \\
+Nonuniform \(b_{p,i}\) (\(\Delta b = \pm 0.15\), \(0.05\)/\(0.10\text{ Da}\)) & \(b_{p,i} \sim U[b_p \pm 0.15]\), \(\pm 30\%\) \(k_i^{\mathrm{int}}\) & 50 + 50 & 1.97 / 1.83 & 2.46 / 2.15 & \textbf{3.79} / 2.69 & \textbf{1 / 100} / \textbf{0 / 100} (\(\le 3.62\%\) at \(>5\)) \\
+Theorem 3 Independent Envelopes (\(n_{\mathrm{ions}} = 5{,}000\)) & Heterogeneous \(p_i\), random \(b_i \in [0.05, 0.55]\) & 500 & \(-19.66\) & --- & \(+0.13\) & \textbf{0 / 500} (\(>3\) \& \(>5\), \(\le 0.74\%\)) \\
+\end{longtable}}
+
+\emph{(95\% CP UB denotes the upper limit of the exact two-sided 95\% Clopper--Pearson confidence interval on exceedance probability; see Figure~\ref{fig:hostile}A. In the three nonuniform-\(b_{p,i}\) rows, each pair \(a\,/\,b\) in the median, percentile and maximum columns reports the \(0.05\text{ Da}\) / \(0.10\text{ Da}\) strata, and the percentile column then shows the 95th percentile of each stratum. The \(500\) pocket-only + \(300\) nonuniform-\(b_{p,i}\) runs comprise \(800\) differential-null trials, supplemented by \(500\) single-state and \(500\) envelope trials.)} On the \(756\)-observation SecB map (\(G = 16\)), the 99th percentile of the pocket-only null lies near \(2.40\) (maximum \(2.90\)), and even under severe coupled intra-peptide spread (\(\Delta b = \pm 0.15\)), only \(1/300\) trials exceeds \(3.5\) (\(3.79\) at \(0.05\text{ Da}\)) and \(0/300\) exceed \(5.0\) (a conservative upper bound of \(1.22\%\) for the pooled average exceedance rate across the six nonuniform-\(b_{p,i}\) noise strata, with each 50-trial stratum having a two-sided 95\% Clopper--Pearson upper limit of \(7.11\%\)). These SecB-map diagnostics do not calibrate exact tail probabilities for larger maps such as SecA (\(N_{\mathrm{obs}} = 2{,}559\)); we treat \(Z_\infty = 5\) strictly as a reference cutoff for standardized null discrepancy.
+
+
+\section{Live Multi-Protein HDX-MS Audit}
+
+\subsection{Blind Interval Containment of Withheld Experimental FD Controls vs.~Trivial Single-Peptide Ceiling}\label{sec:blindfd}
+
+To test Theorem 1A's reciprocal recovery bounds without any calibration input, we withheld experimental FD controls across all \textbf{six hidden-FD benchmarks spanning five distinct proteins} (two distinct FD controls on SecA: 6M urea denatured and 24-hour \texttt{apo3-FD1}) and computed exact LP feasibility intervals \([\beta_p^{\min}, \beta_p^{\max}]\) (\(\beta_p \in [1.0, 3.5]\), \(G = 64\) on \([0.5, 10^7]\), zero LP failures via automatic HiGHS simplex/IPM retry) at \(z_{\mathrm{tol}} = \max(3.0, z_{\mathrm{base}} + 0.5)\), checking interval containment of the withheld experimental ratio \(\beta_p^{\mathrm{FD}} = N_p / D_p^{\mathrm{FD}}\) (which is an experimental control measurement rather than a noiseless true nuisance parameter). We benchmark directly against the \textbf{trivial single-peptide ceiling} \(\beta_p^{\mathrm{triv}} = \min\!\big(3.5,\, N_p / \max(\max_m D_{p,m}^{\mathrm{obs}} - z_{\mathrm{tol}}\sigma_{p,m}^{\mathrm{eff}},\, 10^{-3})\big)\) (\texttt{results/\allowbreak{}stage4\_\allowbreak{}blind\_\allowbreak{}fd\_\allowbreak{}results.json}):
+
+{\scriptsize\setlength{\tabcolsep}{3pt}
+\begin{longtable}[]{@{}
+  >{\raggedright\arraybackslash}p{(\columnwidth - 10\tabcolsep) * \real{0.2600}}
+  >{\raggedleft\arraybackslash}p{(\columnwidth - 10\tabcolsep) * \real{0.1500}}
+  >{\raggedleft\arraybackslash}p{(\columnwidth - 10\tabcolsep) * \real{0.1500}}
+  >{\raggedleft\arraybackslash}p{(\columnwidth - 10\tabcolsep) * \real{0.0900}}
+  >{\raggedleft\arraybackslash}p{(\columnwidth - 10\tabcolsep) * \real{0.2000}}
+  >{\raggedleft\arraybackslash}p{(\columnwidth - 10\tabcolsep) * \real{0.1500}}@{}}
+\toprule\noalign{}
+\begin{minipage}[b]{\linewidth}\raggedright
+Hidden-FD Benchmark (5 Distinct Proteins)
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedleft
+Blind LP Containment
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedleft
+Trivial Baseline Containment
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedleft
+Single-State \(Z_{\mathrm{base}}\)
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedleft
+Blind LP Med. Width (vs.~Trivial)
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedleft
+Strictly Tightened Peptides
+\end{minipage} \\
+\midrule\noalign{}
+\endhead
+\bottomrule\noalign{}
+\endlastfoot
+\emph{E. coli} SecA (6M urea \texttt{Full\ Deuteration}) & 180 / 181 (\textbf{99.4\%}) & 180 / 181 (99.4\%) & 1.34 & 1.348 (vs.~1.362, \(-1.0\%\)) & \textbf{60 / 181} \\
+\emph{E. coli} SecA (\texttt{apo3-FD1} 24h control) & 180 / 182 (\textbf{98.9\%}) & 180 / 182 (98.9\%) & 1.34 & 1.348 (vs.~1.366, \(-1.3\%\)) & \textbf{61 / 182} \\
+Human eEF1B \(\alpha\gamma\) (\texttt{\_\allowbreak{}out} 1440 min FD) & 105 / 106 (\textbf{99.1\%}) & 105 / 106 (99.1\%) & 1.91 & 0.684 (vs.~0.687, \(-0.5\%\)) & \textbf{7 / 106} \\
+Nucb2 (\texttt{\_\allowbreak{}out} 1440 min FD; mixture-incompatible) & 107 / 108 (\textbf{99.1\%}) & 107 / 108 (99.1\%) & 9.07 & 0.854 (vs.~0.854, \(0.0\%\)) & \textbf{4 / 108} \\
+\emph{E. coli} SecB (\texttt{Full\ deuteration\ control}) & 62 / 63 (\textbf{98.4\%}) & 62 / 63 (98.4\%) & 2.98 & 0.957 (vs.~1.001, \(-4.4\%\)) & \textbf{12 / 63} \\
+Lysenin (\texttt{out\_\allowbreak{}1} 1440 min FD) & 59 / 64 (\textbf{92.2\%}) & 60 / 64 (93.8\%) & 3.07 & 1.944 (vs.~2.053, \(-5.3\%\)) & \textbf{10 / 64} \\
+\textbf{Combined (6 Controls, 5 Proteins)} & \textbf{693 / 704 (98.4\%)} & \textbf{694 / 704 (98.6\%)} & --- & \textbf{0.684--1.944} & \textbf{154 / 704 (21.9\%)} \\
+\textbf{Mixture-Compatible Subset (4 Proteins)} & \textbf{586 / 596 (98.3\%)} & \textbf{587 / 596 (98.5\%)} & \textbf{1.34--3.07} & \textbf{0.684--1.944} & \textbf{150 / 596 (25.2\%)} \\
+\end{longtable}}
+
+\emph{(Figure~\ref{fig:shell}B; \texttt{n\_\allowbreak{}lp\_\allowbreak{}failures\ =\ 0} across all \(704\) peptides.)} Two honest conclusions follow: (i) the lower endpoint \(\beta_p^{\min}\) typically remains at the \(1.0\) physical prior floor, and most upper-bound narrowing relative to \([1.0, 3.5]\) already comes from the single-peptide mass ceiling \(D_p^{\mathrm{true}} \le N_p\); and (ii) overlapping-peptide LP coupling provides strict additional tightening on \textbf{\(154/704\) (\(21.9\%\))} of peptides (including \(60/181\) and \(61/182\) on dense overlapping SecA, \(12/63\) {[}\(-4.4\%\) median width{]} on SecB, and \(10/64\) {[}\(-5.3\%\) median width{]} on lysenin), at the cost of excluding \(1\) lysenin peptide (\texttt{241-245:PKQRW}, \(\beta^{\mathrm{FD}} = 1.447\) vs.~\texttt{blind\_\allowbreak{}hi} \(= 1.345\)) that the looser trivial ceiling covered. Four other lysenin peptides exhibit experimental \(\beta^{\mathrm{FD}} \in [3.64, 8.20]\) outside the \([1.0, 3.5]\) box, \(1\) Nucb2 peptide (\texttt{INKDR}) has \(D^{\mathrm{FD}} = 3.558 > N_p = 3\) (second-residue retention), and the remaining \(5\) misses lie within \(0.003\)--\(0.038\) above \texttt{blind\_\allowbreak{}hi}.
+
+\subsection{Single-State Baselines and Zero-FD Continuous-Measure Incompatibility Certificates}\label{sec:certs}
+
+\textbf{Single-State Mixture-Model Baselines Across All 12 Live States.} Checking Theorem 2's prerequisite across \textbf{both} apo and bound states (\texttt{results/\allowbreak{}module1\_\allowbreak{}2\_\allowbreak{}results.json{[}"single\_\allowbreak{}state\_\allowbreak{}ex2\_\allowbreak{}baselines"{]}}, \(\beta_p \in [1.0, 3.5]\); reporting finite-grid \(G = 64\) / continuous-outer \(G = 128 + \infty\)) yields:
+
+\begin{itemize}
+\tightlist
+\item
+  \textbf{Mixture-compatible baseline (\(Z_{\mathrm{base}} \le 3.5\)):} \texttt{SecA\ wt} (\(1.339\) / \(1.225\)), \texttt{SecA\ ADP} (\(2.927\) / \(2.552\)), \texttt{ecSecB\ WT} (\(2.984\) / \(2.739\)), \texttt{ecSecB\ dimer} (\(3.266\) / \(3.008\)), \texttt{CD160\ apo} (\(1.046\) / \(0.757\)), \texttt{CD160+HVEM} (\(0.691\) / \(0.603\)), \texttt{eEF1B\ \ensuremath{\alpha}} (\(3.046\) / \(2.977\)), \texttt{eEF1B\ \ensuremath{\alpha}\ensuremath{\gamma}} (\(1.907\) / \(1.847\)), \texttt{Nucb2\ Ca2+} (\(1.759\) / \(1.687\)), and \texttt{Lysenin\ wt} (\(3.073\) / \(3.024\)).
+\item
+  \textbf{Single-state mixture-model incompatibility (\(Z_{\mathrm{base}} > 3.5\)):} \textbf{\texttt{Nucb2\ EDTA} (\(9.070\) / \(8.995\))} and \textbf{\texttt{eEF1B\ \ensuremath{\alpha}\ensuremath{\beta}\ensuremath{\gamma}} (\(4.418\) / \(4.322\))}.
+\end{itemize}
+
+Evaluating Theorem 2 with \textbf{downward-rounded, exact-rational Farkas-verified continuous-measure outer thresholds} \(z_{\mathrm{cert}}\) (\(G = 128\) on \([0.5, 10^{10}] \cup \{\infty\}\) with Lemma 2.1 slack (1b), wide \(\beta_p \in [1.0, 3.5]\) except \texttt{SecA\ 2FSG\ R\ \textgreater{}\ 8\ \AA{}} at \(\beta_p \in [1.0, 2.5]\), and all 29 exported sparse dual multipliers verified in exact \texttt{fractions.Fraction} rational arithmetic), alongside finite-grid (\(G = 64\), \([0.5, 10^7]\), \(\beta_p \in [1.0, 2.5]\)) crystal-shell sweeps, Clarabel rotated-SOCP numerical estimates, and leave-top-peptides ablations (\texttt{results/\allowbreak{}module1\_\allowbreak{}2\_\allowbreak{}results.json} and \texttt{results/\allowbreak{}module5\_\allowbreak{}public\_\allowbreak{}structures\_\allowbreak{}codesign.json}):
+
+{\scriptsize\setlength{\tabcolsep}{3pt}
+\begin{longtable}[]{@{}
+  >{\raggedright\arraybackslash}p{(\columnwidth - 12\tabcolsep) * \real{0.2100}}
+  >{\raggedleft\arraybackslash}p{(\columnwidth - 12\tabcolsep) * \real{0.0500}}
+  >{\raggedleft\arraybackslash}p{(\columnwidth - 12\tabcolsep) * \real{0.2300}}
+  >{\raggedleft\arraybackslash}p{(\columnwidth - 12\tabcolsep) * \real{0.1100}}
+  >{\raggedleft\arraybackslash}p{(\columnwidth - 12\tabcolsep) * \real{0.1100}}
+  >{\raggedleft\arraybackslash}p{(\columnwidth - 12\tabcolsep) * \real{0.1500}}
+  >{\raggedleft\arraybackslash}p{(\columnwidth - 12\tabcolsep) * \real{0.1400}}@{}}
+\toprule\noalign{}
+\begin{minipage}[b]{\linewidth}\raggedright
+Live System \& Defined Exclusion Shell
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedleft
+\(N_{\mathrm{pep}}\)
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedleft
+Rational-Farkas Outer \(z_{\mathrm{cert}}\) (\(G{=}128{+}\infty\), \(\beta \in [1, 3.5]^\dagger\))
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedleft
+Finite-Grid Matched-LC \(0.05\) / \(0.10\text{ Da}\)
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedleft
+Finite-Grid Indep. \(\beta_p\) \(0.05\) / \(0.10\text{ Da}\)
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedleft
+Thm 1C SOCP Estimates (Persp. LB / Feas. UB)
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedleft
+Leave-Top-5 / Top-10 (\(0.05\text{ Da}\))
+\end{minipage} \\
+\midrule\noalign{}
+\endhead
+\bottomrule\noalign{}
+\endlastfoot
+\textbf{SecA \(\pm\) ADP} (\texttt{2FSG} ATP \(R > 6\text{ \AA}\), 21 res) & 183 & --- & \textbf{26.45} / \textbf{14.57} & \textbf{11.70} / \textbf{6.96} & --- & --- \\
+\textbf{SecA \(\pm\) ADP} (\texttt{2FSG} ATP \(R > 8\text{ \AA}\), 35 res) & 183 & \textbf{19.590}\(^\dagger\) (\(\beta \le 2.5\), \ensuremath{\checkmark}) & \textbf{19.88} / \textbf{10.67} & \textbf{10.18} / \textbf{5.50} & 15,525.5 / 38,076.4 & --- \\
+\textbf{SecA \(\pm\) ADP} (\texttt{2FSG} ATP \(R > 12\text{ \AA}\), 89 res) & 183 & \textbf{19.590} (indep: \textbf{10.063}, \ensuremath{\checkmark}) & \textbf{19.88} / \textbf{10.61} & \textbf{10.18} / \textbf{5.50} & 10,599.7 / 25,937.3 & --- \\
+\textbf{SecA \(\pm\) ADP} (\texttt{2FSG} ATP \(R > 15\text{ \AA}\), 145 res) & 183 & \textbf{19.590} (\(G{=}256\): \textbf{19.809}; indep: \textbf{10.063}; \(0.10\): \textbf{10.458}, \ensuremath{\checkmark}) & \textbf{19.88} / \textbf{10.61} & \textbf{10.18} / \textbf{5.50} & --- & --- \\
+\textbf{SecA \(\pm\) ADP} (\texttt{2FSG} ATP \(R > 20\text{ \AA}\), 258 res) & 183 & \textbf{17.475} (\ensuremath{\checkmark}) & \textbf{17.62} / \textbf{9.38} & \textbf{10.18} / \textbf{5.29} & --- & --- \\
+\textbf{SecA \(\pm\) ADP} (\texttt{Walker} \(\mathrm{C}_\alpha\) \(R > 12\text{ \AA}\)) & 183 & \textbf{19.590} (\(G{=}256\): \textbf{19.809}; \(0.10\): \textbf{10.458}, \ensuremath{\checkmark}) & \textbf{19.88} / \textbf{10.67} & \textbf{10.18} / \textbf{5.50} & 10,460.6 / 25,610.8 & \textbf{14.87} / \textbf{11.41} \\
+\textbf{ecSecB WT/dimer} (\texttt{1QYN-DD} \(R > 4\text{ \AA}\), 22 res) & 44 & --- & \textbf{14.42} / \textbf{9.27} & \textbf{4.61} / 2.72 & --- & --- \\
+\textbf{ecSecB WT/dimer} (\texttt{1QYN-DD} \(R > 8\text{ \AA}\), 48 res) & 44 & \textbf{9.794} (\ensuremath{\checkmark}) & \textbf{9.94} / \textbf{5.41} & \textbf{4.38} / 2.72 & 768.6 / 1,826.6 & --- \\
+\textbf{ecSecB WT/dimer} (\texttt{1QYN-DD} \(R > 12\text{ \AA}\), 83 res) & 44 & \textbf{4.608} (\ensuremath{\checkmark}) & \textbf{4.76} / \textbf{2.71} & 2.39 / 1.38 & 141.3 / 312.2 & --- \\
+\textbf{ecSecB WT/dimer} (\texttt{res\ 65-95} interface, 31 res) & 44 & \textbf{17.729} (\(G{=}256\): \textbf{17.836}; \(0.10\): \textbf{9.601}, \ensuremath{\checkmark}) & \textbf{17.87} / \textbf{9.68} & \textbf{4.76} / 2.57 & 2,088.6 / 5,102.6 & \textbf{5.08} / \textbf{4.14} \\
+\textbf{CD160 \(\pm\) HVEM} (\texttt{6NG3} \(R > 4\text{ \AA}\), 15 res; 0-FD) & 41 & \textbf{4.818} (\ensuremath{\checkmark}) & \textbf{4.90} / 2.88 & 2.37 / --- & 148.7 / 356.1 & 2.10 / 2.03 \\
+\textbf{CD160 \(\pm\) HVEM} (\texttt{6NG3} \(R > 8\text{ \AA}\), 40 res; 0-FD) & 41 & \textbf{1.300} (scalar \(\beta_p\); Cor. 1D+: 4.056) & \textbf{1.37} / \textbf{0.81} & \textbf{1.37} / --- & 39.8 / 88.9 (\(N_{\mathrm{obs}}=492\)) & --- \\
+\textbf{Human eEF1B} (\(\alpha \to \alpha\beta\gamma\), \(S = \emptyset\))\(^\ddagger\) & 106 & \textbf{32.802}\(^\ddagger\) (\(7.6\times\) above \(\alpha\beta\gamma\) base \(4.322\), \ensuremath{\checkmark}) & \textbf{33.04} / \textbf{18.02} & \textbf{14.24} / \textbf{7.19} & 11,739.3 / 28,715.6 & --- \\
+\textbf{Human eEF1B} (\(\alpha\gamma \to \alpha\beta\gamma\), \(S = \emptyset\))* & 106 & \textbf{4.321}* \emph{(baseline-dominated: \(\alpha\beta\gamma = 4.322\)!)} & 4.42* / 3.23* & 4.42* / 3.23* & 557.9 / 1,327.9 & 3.26* / 3.15* \\
+\textbf{Nucb2 \(\pm\) \(\mathrm{Ca}^{2+}\)} (\texttt{EF-hand\ 240-335})* & 108 & \textbf{8.994}* \emph{(baseline-dominated: EDTA \(= 8.995\)!)} & 9.07* / 5.31* & 9.07* / 4.79* & 970.6 / 2,343.5 & 9.07* / 5.65* \\
+\end{longtable}}
+
+\emph{Shell Definitions and Certificate Checks.} \texttt{SecA\ 2FSG\ ATP} denotes heavy-atom distance \(R_c\) from bound \texttt{ATP} in PDB \texttt{2FSG}; \texttt{SecA\ Walker} denotes \(\mathrm{C}_\alpha\) distance \(R_c\) from Walker A (\texttt{102-112}) and Walker B (\texttt{205-212}) in \texttt{SecA\_\allowbreak{}monomer.pdb}; \texttt{ecSecB\ 1QYN-DD} denotes heavy-atom distance \(R_c\) across the crystallographic dimer--dimer interface \(\{A,B\}\leftrightarrow\{C,D\}\) in PDB \texttt{1QYN} (alongside the literature sequence-window dimerization interface \texttt{res\ 65-95}); \texttt{CD160\ 6NG3} denotes heavy-atom distance \(R_c\) from HVEM (\texttt{1039-1143}) to CD160 (\texttt{27-144}, \(+26\) offset) in PDB \texttt{6NG3}; both \texttt{eEF1B} rows test global assembly (\(S_{\mathrm{pocket}} = \emptyset\)); and \texttt{Nucb2} excludes the EF-hand \(\mathrm{Ca}^{2+}\)-binding domain (\texttt{res\ 240-335}). The CD160 leave-top-5/top-10 values (\(2.10\)/\(2.03\)) printed in the \texttt{6NG3} \(R > 4\text{ \AA}\) row were computed on the empty-shell (\(S = \emptyset\)) CD160 run. Every Column 3 entry (\texttt{\ensuremath{\checkmark}}) prints a \textbf{downward-rounded} decimal threshold strictly below the LP infeasible test point whose sparse dual multipliers (\(1\)--\(4\) nonzero inequality multipliers and at most \(3\) nonzero equality multipliers) pass fail-closed 50-digit \texttt{Decimal} outward directed-rounding exact rational (\texttt{fractions.Fraction}) enclosure verification across all active exponential kernels, observation/SD entries, LC-drift rows, and Lemma 2.1 outer slack (\texttt{scripts/\allowbreak{}verify\_\allowbreak{}farkas\_\allowbreak{}rational.py}; strictly positive rational margins \(> 6.24\times 10^{-6}\), smallest \(\approx 6.243\times 10^{-6}\), for the fixed preprocessed inputs, distinct from unrounded experimental preprocessing uncertainty). Column 6 reports \textbf{Clarabel interior-point numerical estimates} (perspective primal value / strictly simplex-projected feasible primal \(\overline{\chi}^2\); since CVXPY's Clarabel wrapper does not expose a separate certified conic dual objective and primal simplex residuals reach up to \(8.1\times 10^{-5}\), these are reported as numerical estimates rather than certified inequalities). Per-peptide Theorem 1B SOCP Clarabel numerical bisection estimates give \(\rho^* = 31.528\) on ecSecB (\texttt{res\ 65-95}), \(8.584\) on CD160 (\(S = \emptyset\)), \(12.573\) on Nucb2, and \(6.201\) on eEF1B (\(\alpha\gamma \to \alpha\beta\gamma\)).
+
+Four scientific conclusions emerge from Table 4.2 (Figure~\ref{fig:shell}A plots the \(G = 64\) finite-grid crystal-shell sweep; across all shared entries in Table 4.2, the \(G = 128 + \infty\) continuous-measure outer thresholds lie \(0.7\%\)--\(5.2\%\) below the \(G = 64\) finite-grid values, from \(0.7\%\) on eEF1B \(\alpha \to \alpha\beta\gamma\) to \(5.2\%\) on CD160 \(R > 8\text{ \AA}\)):
+
+\begin{enumerate}
+\def\labelenumi{\arabic{enumi}.}
+\tightlist
+\item
+  \textbf{Distal Local-Null Incompatibility \& Multi-Peptide Breadth in SecA \(\pm\) ADP:} Both \texttt{SecA\ wt} (\(1.225\)) and \texttt{SecA\ ADP} (\(2.552\)) pass single-state mixture-model consistency, whereas the \texttt{2FSG} local-shielding null fails over all continuous measures \(\mathcal{P}([0.5, \infty])\) and wide \(\beta_p \in [1.0, 3.5]\) at \textbf{\(19.590\)} (\(G = 128 + \infty\); \textbf{\(19.809\)} at \(G = 256 + \infty\), \textbf{\(10.458\)} at \(\sigma_{\mathrm{sys}} = 0.10\text{ Da}\)) beyond \(15\text{ \AA}\) (\(145\) excluded pocket residues) and \textbf{\(17.475\)} beyond \(20\text{ \AA}\) (\(258\) excluded residues). Given that \texttt{SecA\ wt} and \texttt{SecA\ ADP} were acquired months apart, incompatibility persists at \textbf{\(10.063\)} beyond \(15\text{ \AA}\) even with completely decoupled \(\beta_p^{\mathrm{ADP}} \neq \beta_p^{\mathrm{wt}}\). Importantly, each \(L_\infty\) Farkas witness is driven by a single distal peptide (\texttt{626-639:AIANAQRKVESRNF} for matched-LC \texttt{R\ \textgreater{}\ 8-15\ \AA{}}; \texttt{640-647:DIRKQLLE} for \texttt{R\ \textgreater{}\ 20\ \AA{}} and independent \(\beta_p\); although valid for all Borel measures, the matched-LC certificates \(19.590\), \(10.458\) and \(17.475\) are each realized by a single peptide--timepoint comparison and so rest on the \(\pm 3\%\) matched-LC assumption and that row's \(\sigma_{p,m}^{\mathrm{eff}}\)), so \textbf{multi-peptide breadth} across SecA is established by the finite-grid leave-top-5-peptides-out (\(14.87\)) and leave-top-10-peptides-out (\(11.41\)) ablations on the \texttt{Walker} \(\mathrm{C}_\alpha\) \(R > 12\text{ \AA}\) shell (consistent with ATPase domain coupling; Ahdash et al., 2019; Krishnamurthy et al., 2022). On the finite-grid fractional second-residue sensitivity check (\texttt{g2}), SecA \texttt{Walker} \(R > 8, 12\text{ \AA}\) (\(19.882\)) and ecSecB \texttt{res\ 65-95} (\(17.872\)) are unchanged, while the non-compatible baselines drop on Nucb2 (\(9.070 \to 7.186\)) and eEF1B \(\alpha\gamma \to \alpha\beta\gamma\) (\(4.418 \to 3.835\)).
+\item
+  \textbf{Intermediate Incompatibility in ecSecB:} Both \texttt{ecSecB\ WT} (\(2.739\)) and \texttt{ecSecB\ dimer} (\(3.008\)) pass single-state consistency, while the \texttt{1QYN-DD} local null fails at \textbf{\(9.794\)} beyond \(8\text{ \AA}\) (witness \texttt{61-68:RVTVTASL}) and \textbf{\(4.608\)} beyond \(12\text{ \AA}\) (below the \(Z_\infty = 5\) reference cutoff of Section~\ref{sec:hostile}) before decaying to \(1.655\) (\(G = 64\)) beyond \(15\text{ \AA}\).
+\item
+  \textbf{Peptide-Scalar Compatibility vs.~Residue-Consistent Discrepancy on CD160 \(\pm\) HVEM:} Both \texttt{CD160} (\(0.757\)) and \texttt{CD160+HVEM} (\(0.603\)) pass single-state consistency cleanly. Under the \textbf{peptide-scalar \(\beta_p\) model}, incompatibility outside \(4\text{ \AA}\) (\textbf{\(4.818\)} outer, also below the \(Z_\infty = 5\) reference cutoff; \(4.903\) at \(G = 64\)) \textbf{drops to \(1.300\)} (\(1.372\) at \(G = 64\), \(0.806\) at \(0.10\text{ Da}\); SOCP estimate \(39.8\) over \(492\) observations) once the \(8\text{ \AA}\) crystal HVEM interface (\texttt{6NG3}) is freed, showing compatibility with the peptide-scalar local-shielding null at the stated working scale (consistent with Kuncewicz et al., 2019). By contrast, under the \textbf{residue-consistent nonuniform-\(b_i\) model} (Corollary 1D+, \(m_i \in [0.40, 1.00]\), \(\pm 3\%\) apo/holo drift; \texttt{results/\allowbreak{}module5\_\allowbreak{}public\_\allowbreak{}structures\_\allowbreak{}codesign.json}), \textbf{CD160 beyond \(8\text{ \AA}\) scores \(4.056\)} (\(4.895\) beyond \(4\text{ \AA}\)), while SecA (\texttt{2FSG} \(R > 8, 12\text{ \AA}\): \textbf{\(19.849\)}, \(10.596\) at \(0.10\text{ Da}\); zero-drift \texttt{nonuniform\_\allowbreak{}bi\_\allowbreak{}stress\_\allowbreak{}results.json}: \(20.974\)) and ecSecB (\texttt{res\ 65-95}: \textbf{\(17.889\)}, \(9.688\) at \(0.10\text{ Da}\); zero-drift: \(18.435\); \texttt{1QYN-DD} \(R > 8\text{ \AA}\): \textbf{\(10.810\)} vs.~\(9.941\), \(+8.7\%\)) remain high. Because Corollary 1D+ prohibits \emph{peptide-specific} C18 LC retention differences across overlapping peptides, overlapping-peptide chromatographic variation in CD160 is forced into the residual.
+\item
+  \textbf{Baseline Mixture-Model Guardrail on Both Nucb2 and Human eEF1B \(\alpha\beta\gamma\):} Auditing all 12 single-state baselines exposes two critical guardrails: (i) \textbf{apo Nucb2 (EDTA)} fails single-state mixture-model consistency at \(8.995\) outer (\(9.070\) at \(G = 64\)), accounting identically for the paired test (\(8.994\)); and (ii) \textbf{eEF1B \(\alpha\beta\gamma\)} fails single-state consistency at \(4.322\) outer (\(4.418\) at \(G = 64\)), accounting identically for \textbf{\texttt{eEF1B\ \ensuremath{\alpha}\ensuremath{\gamma}\ \ensuremath{\to}\ \ensuremath{\alpha}\ensuremath{\beta}\ensuremath{\gamma}}} (\(4.321\) outer; \(4.418\) matched-LC and \(4.418\) independent \(\beta_p\)), which therefore \textbf{does not} certify differential remodeling between \(\alpha\gamma\) and \(\alpha\beta\gamma\). Conversely, \textbf{\texttt{eEF1B\ \ensuremath{\alpha}\ \ensuremath{\to}\ \ensuremath{\alpha}\ensuremath{\beta}\ensuremath{\gamma}}} (\(32.802\) outer; \(14.244\) independent \(\beta_p\)) exceeds \texttt{\ensuremath{\alpha}\ensuremath{\beta}\ensuremath{\gamma}}'s single-state baseline by \textbf{\(7.6\times\)} (\(+28.5\) standardized units), though because \texttt{\ensuremath{\alpha}\ensuremath{\beta}\ensuremath{\gamma}} exceeds \(3.5\), Theorem 2's strict both-states-compatible precondition is noted with qualification (\(^\ddagger\)).
+\end{enumerate}
+
+
+\section{Back-Exchange-Immune Variance Ceiling and Oracle-Assisted CTMC Diagnostics (Theorem 3)}\label{sec:variance}
+
+Because public HDX-MS CSV repositories store peptide uptake centroids rather than raw isotopic mass spectra, we benchmark Theorem 3 on \textbf{synthetic isotopic envelopes} anchored to real corpus sequences via exact multinomial natural-isotope convolution (\(^{13}\mathrm{C}, ^{15}\mathrm{N}, ^{18}\mathrm{O}, ^{2}\mathrm{H}, ^{33}\mathrm{S}, ^{34}\mathrm{S}\)). Across live corpus sequences (\texttt{results/\allowbreak{}module3\_\allowbreak{}ex1\_\allowbreak{}ex2\_\allowbreak{}results.json}), median natural-abundance envelope variances are \(\sigma_{\mathrm{nat}}^2 = 0.937\text{ Da}^2\) (ecSecB, \(63\) peptides), \(0.993\text{ Da}^2\) (SecA, \(183\) peptides), \(1.180\text{ Da}^2\) (CD160, \(41\) peptides), and \(0.937\text{ Da}^2\) (Nucb2, \(108\) peptides), comparable to median maximum independent-indicator ceilings \(N_p/4 = 2.25\)--\(3.00\text{ Da}^2\).
+
+\textbf{Oracle-Assisted Simulation Diagnostic Statistic.} For each simulated isotopic envelope of \(n_{\mathrm{ions}} = 5{,}000\) molecules (\texttt{scripts/\allowbreak{}run\_\allowbreak{}module3\_\allowbreak{}ex1\_\allowbreak{}ex2.py}), we compute the nonnegative-truncated excess variance \(\Delta\widehat{\mathrm{Var}}_p = \max(\widehat{\mathrm{Var}}(M_{\mathrm{obs}}) - \sigma_{\mathrm{nat},p}^2, 0)/\Delta m_{\mathrm{DH}}^2\), the ceiling \(\widehat{V}_{\mathrm{ceil}} = \widehat{\bar X}_p(1 - \widehat{\bar X}_p/N_p)\) evaluated at the \textbf{simulated latent deuterium mean} \(\widehat{\bar X}_p\), and the variance-only empirical fourth-central-moment standard error \(\widehat{\mathrm{SE}}_V = \Delta m_{\mathrm{DH}}^{-2}\sqrt{\max(\hat m_4 - \widehat{\mathrm{Var}}(M_{\mathrm{obs}})^2, 10^{-12})/n_{\mathrm{ions}}}\) (where \(\hat m_4 = n_{\mathrm{ions}}^{-1}\sum_k (M_k - \bar M)^4\)), forming the \textbf{oracle-assisted simulation diagnostic} \(Z_{\mathrm{EX1}} := (\Delta\widehat{\mathrm{Var}}_p - \widehat{V}_{\mathrm{ceil}})/\widehat{\mathrm{SE}}_V\). While the population ceiling (8)--(9) is exact, \(Z_{\mathrm{EX1}}\) here is an oracle-assisted simulation benchmark (treating \(\sigma_{\mathrm{nat},p}^2\) as known and plugging in the latent deuterium mean with a variance-only SE); experimental centroid plug-in deployment requires propagating the estimation variance of the observed centroid mean, the covariance between sample mean and variance, and the finite-ion estimation variance of \(\widehat{\mathrm{Var}}(M_{\mathrm{obs}}(0))\). Evaluating this diagnostic establishes two results:
+
+\begin{enumerate}
+\def\labelenumi{\arabic{enumi}.}
+\tightlist
+\item
+  \textbf{Zero Exceedances Across Arbitrary Heterogeneous Independent Indicators \& Nonuniform \(b_i\):} Across \(500\) heterogeneous independent-indicator peptides (\(n_{\mathrm{ions}} = 5{,}000\)) with random residue-specific back-exchange \(b_i \in [0.05, 0.55]\) and exact natural-isotope convolution, \(Z_{\mathrm{EX1}}\) yields \textbf{\(0/500\) exceedances} at both \(>3\) and \(>5\) (exact two-sided 95\% CP UB \(0.74\%\); median \(Z_{\mathrm{EX1}} = -19.66\), maximum \(+0.13\)).
+\item
+  \textbf{Complete 30-Cell Continuous-Time Markov (Feynman--Kac) Simulation Map:} Simulating two-state cooperative unfolding Markov chains (\(N_p = 12\) amides, cooperative patch size \(k_{\mathrm{coop}} \in \{3, 4, 6, 8, 12\}\), \(98\%\) folded equilibrium \(k_{\mathrm{op}} = 0.02\,k_{\mathrm{cl}}\), random \(b_p \in [0.15, 0.45]\), \(n_{\mathrm{ions}} = 5{,}000\), \(n_{\mathrm{reps}} = 20\) replicates per cell; Gillespie event cap \(10{,}000\) with \texttt{ctmc\_\allowbreak{}cap\_\allowbreak{}hits\ =\ 0} verified across all trajectories) across all six closing-to-intrinsic rate ratios \(k_{\mathrm{cl}}/k_{\mathrm{int}} \in \{0.01, 0.1, 0.5, 1.0, 5.0, 50.0\}\) maps the EX1 \(\to\) EXX \(\to\) EX2 transition (Figure~\ref{fig:hostile}B):
+\end{enumerate}
+
+{\scriptsize\setlength{\tabcolsep}{3pt}
+\begin{longtable}[]{@{}
+  >{\raggedleft\arraybackslash}p{(\columnwidth - 12\tabcolsep) * \real{0.1000}}
+  >{\raggedleft\arraybackslash}p{(\columnwidth - 12\tabcolsep) * \real{0.1500}}
+  >{\raggedleft\arraybackslash}p{(\columnwidth - 12\tabcolsep) * \real{0.1500}}
+  >{\raggedleft\arraybackslash}p{(\columnwidth - 12\tabcolsep) * \real{0.1500}}
+  >{\raggedleft\arraybackslash}p{(\columnwidth - 12\tabcolsep) * \real{0.1500}}
+  >{\raggedleft\arraybackslash}p{(\columnwidth - 12\tabcolsep) * \real{0.1500}}
+  >{\raggedleft\arraybackslash}p{(\columnwidth - 12\tabcolsep) * \real{0.1500}}@{}}
+\toprule\noalign{}
+\begin{minipage}[b]{\linewidth}\raggedleft
+\(k_{\mathrm{coop}}\)
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedleft
+\(k_{\mathrm{cl}}/k_{\mathrm{int}} = 0.01\)
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedleft
+\(0.10\)
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedleft
+\(0.50\)
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedleft
+\(1.00\)
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedleft
+\(5.00\)
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedleft
+\(50.0\) (Near-EX2)
+\end{minipage} \\
+\midrule\noalign{}
+\endhead
+\bottomrule\noalign{}
+\endlastfoot
+\textbf{\(3\)} & \(+6.59\) (85\%) & \(+6.10\) (65\%) & \(+4.96\) (45\%) & \(+2.86\) (5\%) & \(+0.49\) (0\%) & \(-1.66\) (0\%) \\
+\textbf{\(4\)} & \(+13.72\) (\textbf{100\%}) & \(+11.61\) (\textbf{100\%}) & \(+9.52\) (\textbf{100\%}) & \(+8.51\) (\textbf{100\%}) & \(+1.93\) (0\%) & \(-1.32\) (0\%) \\
+\textbf{\(6\)} & \(+27.70\) (\textbf{100\%}) & \(+28.34\) (\textbf{100\%}) & \(+22.94\) (\textbf{100\%}) & \(+19.85\) (\textbf{100\%}) & \(+6.41\) (85\%) & \(-0.31\) (0\%) \\
+\textbf{\(8\)} & \(+46.26\) (\textbf{100\%}) & \(+44.92\) (\textbf{100\%}) & \(+37.47\) (\textbf{100\%}) & \(+31.86\) (\textbf{100\%}) & \(+14.52\) (\textbf{100\%}) & \(+1.25\) (0\%) \\
+\textbf{\(12\)} & \(+87.51\) (\textbf{100\%}) & \(+82.58\) (\textbf{100\%}) & \(+64.73\) (\textbf{100\%}) & \(+55.30\) (\textbf{100\%}) & \(+28.69\) (\textbf{100\%}) & \(+4.60\) (45\%) \\
+\end{longtable}}
+
+\emph{(Values show median \(Z_{\mathrm{EX1}}\) and fraction of \(n_{\mathrm{reps}} = 20\) replicates exceeding \(+5\).)} Exceedance reaches \(100\%\) across \(18/30\) cells (all \(16\) EX1/EXX cells with \(k_{\mathrm{coop}} \ge 4\) and \(k_{\mathrm{cl}}/k_{\mathrm{int}} \le 1.0\), plus \(k_{\mathrm{coop}} \in \{8, 12\}\) at \(k_{\mathrm{cl}}/k_{\mathrm{int}} = 5.0\)), shows intermediate exceedance (\(5\%\)--\(85\%\)) across \(6/30\) cells (including \(85\%\) at \(k_{\mathrm{coop}} = 3\) in pure EX1, \(85\%\) at \(k_{\mathrm{coop}} = 6, k_{\mathrm{cl}}/k_{\mathrm{int}} = 5.0\), and \(45\%\) at \(k_{\mathrm{coop}} = 12, k_{\mathrm{cl}}/k_{\mathrm{int}} = 50\) where \(12/50 = 0.24\) expected exchanges per opening still induce positive covariance), and drops to \textbf{\(0/20\) (\(0\%\)) exceedances across \(6/30\) near-EX2 cells} (\(k_{\mathrm{cl}}/k_{\mathrm{int}} = 50\) for \(k_{\mathrm{coop}} \le 8\), plus \(k_{\mathrm{cl}}/k_{\mathrm{int}} = 5\) for \(k_{\mathrm{coop}} \in \{3, 4\}\)), with minor \(n = 20\) Monte Carlo sampling jitter (e.g.~\(k_{\mathrm{coop}} = 6\) at \(0.01\) vs.~\(0.10\)).
+
+
+\section{Residue Identifiability, Best--Vendruscolo Surrogate Audits, and In-Silico Co-Design}
+
+\subsection{Empirical Blindness-Twin Census, BPTI Synthetic Round-Trip, \& BV-Surrogate Audits (Theorem 4)}
+\begin{figure}[t]
+\centering
+\includegraphics[width=\textwidth]{figs/fig3_bpti_roundtrip_and_bv_audit.pdf}
+\caption{(A) Synthetic single-residue BPTI round-trip containment (Theorem 4A). (B) Scanned-grid audit of the Best--Vendruscolo contact surrogate on public structures (Theorem 4C).}\label{fig:bpti}
+\end{figure}
+
+
+Applying Theorem 4 (\texttt{results/\allowbreak{}module4\_\allowbreak{}dg\_\allowbreak{}bv\_\allowbreak{}codesign.json} and \texttt{results/\allowbreak{}module5\_\allowbreak{}public\_\allowbreak{}structures\_\allowbreak{}codesign.json}) quantifies three structural limits:
+
+\begin{itemize}
+\tightlist
+\item
+  \textbf{Zero-Error Blindness Twins on Live Pepsin Maps (Theorem 4B):} On \emph{E. coli} SecB (\(63\) peptides), \textbf{\(93/115\) (\(80.9\%\))} of covered exchangeable residues sit inside non-trivial equivalence classes \(|\mathcal{C}_q| \ge 2\) (\(27\) twin blocks, largest size \(9\); only \(22\) uniquely isolated residues). On \emph{E. coli} SecA (\(183\) peptides), \textbf{\(665/727\) (\(91.5\%\))} sit inside exact blind-twin blocks (\(128\) twin blocks, largest size \(27\); only \(62/727 = 8.5\%\) uniquely isolated). On the \(G = 64\), \([0.5, 10^7]\) grid (\(41.67\text{ kJ/mol}\) box ceiling at \(298.15\text{ K}\)), the exact regularization-free median residue log-protection score width on live SecB is \textbf{\(41.67\text{ kJ/mol}\)} blind and \textbf{\(39.11\text{ kJ/mol}\)} even with \(\pm 5\%\) FD anchors (\(0/115\) residues below \(15\text{ kJ/mol}\)), showing quantitatively that single-residue point estimates reported by regularized solvers on single-protease maps are dominated by priors rather than data.
+\item
+  \textbf{BPTI Synthetic Single-Residue Round-Trip Check (Theorem 4A):} Because the upstream \texttt{HDXer} tutorial file \texttt{BPTI\_\allowbreak{}expt\_\allowbreak{}dfracs.dat} is synthetically generated from experimental NMR-derived protection factors \texttt{BPTI\_\allowbreak{}expt\_\allowbreak{}PFs.dat} as single-residue fractional uptake curves (Bradshaw et al., 2020; Lee et al., 2022), evaluating Theorem 4A on these \(41\) curves (\(\sigma = 0.03\), \(z_{\mathrm{tol}} = 2.0\), fixed \(\beta = 1.0\), \(G = 96\) on \([0.5, 10^{10}]\)) serves as a \textbf{synthetic single-residue round-trip check} of our LP inversion rather than an independent overlapping-peptide experimental validation. All \textbf{\(41/41\) (\(100.0\%\))} target \(\log_{10} P\) values are contained inside the LP bounds (\(38/38\) within \([0.5, 10^8]\); median \(\log_{10} P\) width \(2.013\), with slow-exchanging core residues \texttt{20-23} reaching the \(10^{10}\) upper grid cap as exact lower-bound containments; all \(41\) rows stored in \texttt{results/\allowbreak{}module4\_\allowbreak{}dg\_\allowbreak{}bv\_\allowbreak{}codesign.json}, Figure~\ref{fig:bpti}A).
+\item
+  \textbf{Box-Conditional Scanned-Grid Audit of a Best--Vendruscolo Contact Surrogate (Theorem 4C):} Using exact undivided continuous \(\beta_p\) profiling (10) over both \(\beta_p \in [1.0, 2.5]\) and wide \([1.0, 3.5]\) across a discrete \(37 \times 37\) grid on \((\beta_c, \beta_h) \in [0.10, 1.00] \times [0.50, 5.00]\), we test our defined heavy-atom/\(\mathrm{N}\cdots\mathrm{O}\) (\(3.5\text{ \AA}\)) BV contact surrogate on public X-ray crystal structures and public EBI AlphaFold-DB v6 models (\texttt{CC-BY-4.0}; Jumper et al., 2021; Varadi et al., 2024) under static contacts, a \textbf{timewise outer \(\pm 2.0\) log-protection band} (midpoint clipped to \([0, 30]\), endpoints clipped to \([\ln 0.5, 32]\); unclipped total width \(e^4 \approx 54.6\times\)), and \(1{,}000\)-frame independent isotropic Gaussian \(\pm 2.0\text{ \AA}\) RMSD atom-jitter contacts (\(\sigma_{\mathrm{axis}} = 2.0/\sqrt{3}\text{ \AA}\) per coordinate, \(16\text{ \AA}\) neighbor prefilter; \texttt{results/\allowbreak{}module5\_\allowbreak{}public\_\allowbreak{}structures\_\allowbreak{}codesign.json}, Figure~\ref{fig:bpti}B):
+\end{itemize}
+
+{\scriptsize\setlength{\tabcolsep}{3pt}
+\begin{longtable}[]{@{}
+  >{\raggedright\arraybackslash}p{(\columnwidth - 10\tabcolsep) * \real{0.2500}}
+  >{\raggedleft\arraybackslash}p{(\columnwidth - 10\tabcolsep) * \real{0.0600}}
+  >{\raggedleft\arraybackslash}p{(\columnwidth - 10\tabcolsep) * \real{0.1100}}
+  >{\raggedleft\arraybackslash}p{(\columnwidth - 10\tabcolsep) * \real{0.2000}}
+  >{\raggedleft\arraybackslash}p{(\columnwidth - 10\tabcolsep) * \real{0.1600}}
+  >{\raggedleft\arraybackslash}p{(\columnwidth - 10\tabcolsep) * \real{0.2200}}@{}}
+\toprule\noalign{}
+\begin{minipage}[b]{\linewidth}\raggedright
+Protein \& Public Structure Source
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedleft
+\(N_{\mathrm{pep}}\)
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedleft
+Fixed \((0.35, 2.0)\) \(Z_\infty\)
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedleft
+Scanned-Grid \(Z_\infty\) (\(\beta \le 2.5\) / \(\le 3.5\), \(\chi^2/N_{\mathrm{obs}}\))
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedleft
+Timewise Outer \(\pm 2\) Band (\(\beta \le 2.5\) / \(\le 3.5\))
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedleft
+\(1{,}000\)-Frame \(\pm 2.0\text{ \AA}\) Jitter (\(\beta \le 2.5\) / \(\pm 2\) Band, \(\chi^2/N_{\mathrm{obs}}\))
+\end{minipage} \\
+\midrule\noalign{}
+\endhead
+\bottomrule\noalign{}
+\endlastfoot
+\textbf{SecA} --- AlphaFold-DB v6 (\texttt{AF-P10408}) & 183 & \(111.70\) & \textbf{\(50.26\)} / \(37.86\) (120.78) & \textbf{\(20.28\)} / \(13.33\) & \textbf{\(42.60\)} / \(17.77\) (130.85) \\
+\textbf{SecA} --- Crystal (\texttt{2FSG:B}) & 149 & \(97.52\) & \textbf{\(41.77\)} / \(28.61\) (113.68) & \textbf{\(9.82\)} / \(9.11\) & \textbf{\(42.67\)} / \(10.46\) (123.86) \\
+\textbf{SecA} --- Crystal (\texttt{SecA\_\allowbreak{}monomer}) & 175 & \(94.68\) & \textbf{\(49.41\)} / \(39.81\) (114.85) & \textbf{\(11.37\)} / \(10.75\) & \textbf{\(45.36\)} / \(11.36\) (123.85) \\
+\textbf{ecSecB} --- AlphaFold-DB v6 (\texttt{AF-P0AG86}) & 63 & \(63.67\) & \textbf{\(26.64\)} / \(22.43\) (71.03) & \textbf{\(11.13\)} / \(9.92\) & \textbf{\(24.39\)} / \(9.75\) (60.16) \\
+\textbf{ecSecB} --- Crystal (\texttt{1QYN:A}) & 54 & \(28.60\) & \textbf{\(23.52\)} / \(19.57\) (36.98) & \textbf{\(6.79\)} / \(6.00\) & \textbf{\(24.36\)} / \(8.21\) (45.37) \\
+\textbf{CD160} --- AlphaFold-DB v6 (\texttt{AF-O95971}, \(+26\)) & 41 & \(69.50\) & \textbf{\(16.21\)} / \(16.21\) (22.71) & \textbf{\(7.38\)} / \(7.38\) & \textbf{\(16.21\)} / \(8.01\) (23.60) \\
+\textbf{CD160} --- Crystal (\texttt{6NG3:A}, \(+26\)) & 27 & \(68.17\) & \textbf{\(16.21\)} / \(16.21\) (32.95) & \textbf{\(8.14\)} / \(8.14\) & \textbf{\(16.21\)} / \(7.72\) (33.21) \\
+\textbf{eEF1B\(\alpha\)} --- AlphaFold-DB v6 (\texttt{AF-P24534}, \(+1\)) & 106 & \(71.01\) & \textbf{\(26.46\)} / \(26.10\) (48.58) & \textbf{\(16.81\)} / \(12.34\) & \textbf{\(25.67\)} / \(16.99\) (47.72) \\
+\textbf{eEF1B\(\alpha\)} --- Model (\texttt{Model\_\allowbreak{}eEF1Balpha}, \(+1\)) & 106 & \(78.64\) & \textbf{\(22.23\)} / \(22.23\) (38.50) & \textbf{\(13.49\)} / \(10.42\) & \textbf{\(22.05\)} / \(15.16\) (43.10) \\
+\end{longtable}}
+
+\emph{Scanned-Grid Scope \& CD160 Leave-\texttt{71-87} Sensitivity.} Values in parentheses report loss per observation \(\chi^2/N_{\mathrm{obs}}\). Several grid minima sit on the boundary of the scanned \((\beta_c, \beta_h) \in [0.10, 1.00] \times [0.50, 5.00]\) box (\texttt{2FSG:B} and \texttt{SecA\_\allowbreak{}monomer} static at \(\beta_h = 0.50\); \texttt{eEF1B\ensuremath{\alpha}} AFDB static and \texttt{Model\_\allowbreak{}ref} jitter at \(\beta_c = 0.10\); \texttt{1QYN} jitter at \(\beta_h = 5.00\)), and the \(37 \times 37\) minima are \textbf{discrete grid minima} (not certified continuous-cell lower bounds across the entire 2D rectangle). On CD160, the identical \(16.21\) point score across AlphaFold-DB, crystal \texttt{6NG3:A}, and both \(1{,}000\)-frame jitter audits is driven by peptide \texttt{71-87:FTISQVTPLHSGTYQCC}; removing \texttt{71-87} leaves \textbf{\texttt{13.66} point / \texttt{5.99} \(\pm 2\) band} on AlphaFold-DB (\(40\) peptides, both \(\beta \le 2.5\) and \(\le 3.5\)) and \textbf{\texttt{14.40} point / \texttt{6.75} \(\pm 2\) band} on crystal \texttt{6NG3:A} (\(26\) peptides, next worst \texttt{16-21:LICTVW}). Across all nine structures, this defined static and Gaussian-jitter BV contact surrogate shows large scanned-grid discrepancies (\(16.21\)--\(50.26\); \(6.00\)--\(13.33\) under the timewise outer \(\pm 2\) band at \(\beta \le 3.5\)), indicating failure of the static/jitter contact-to-protection surrogate rather than refuting the atomic coordinates themselves (Persson \& Halle, 2015).
+
+\subsection{Empirical Noiseless Tolerance-Box In-Silico Co-Design}
+\begin{figure}[t]
+\centering
+\includegraphics[width=\textwidth]{figs/fig4_evolutionary_codesign_ablation.pdf}
+\caption{Noiseless tolerance-box in-silico co-design (Section~\ref{sec:codesign}): (A) five-stage fixed-budget ablation; (B) blind-twin collapse and unique residue isolation, including the held-out LacI core.}\label{fig:codesign}
+\end{figure}
+\label{sec:codesign}
+
+All co-design benchmarks in this section are \textbf{noiseless tolerance-box in-silico proteolytic-digest studies} (randomized recoveries, deterministic uptakes without injected random measurement noise, exact \(G = 64\) LP on \([0.5, 10^7]\), \(41.67\text{ kJ/mol}\) log-protection score ceiling at \(298.15\text{ K}\), \texttt{HiGHS} tolerance \(10^{-7}\)).
+
+First, on \emph{E. coli} SecB (\texttt{results/\allowbreak{}module4\_\allowbreak{}dg\_\allowbreak{}bv\_\allowbreak{}codesign.json{[}"staggered\_\allowbreak{}interval\_\allowbreak{}design"{]}}, noiseless \(\pm 0.075\text{ Da}\) box), a \textbf{paired synthetic staggered-window interval-design benchmark} using identical synthetic recoveries and uptakes on all shared peptides isolates both FD anchoring and incidence-map density: baseline single-protease pepsin (\(63\) peptides, \(6\) timepoints, blind FD) yields \(80.9\%\) blind twins (\(22\) isolated) and median width \(41.67\text{ kJ/mol}\); adding \(\pm 5\%\) FD anchors to the \textbf{exact same} pepsin uptake curves lowers median width to \textbf{\(29.67\text{ kJ/mol}\)} (still \(80.9\%\) twins); augmenting with \(20\) staggered synthetic windows (\(83\) peptides, \(6\) timepoints, \(\pm 5\%\) FD) drops twins to \(64.8\%\) (\(44\) isolated) and median width to \textbf{\(26.86\text{ kJ/mol}\)}; and a \textbf{joint} map-density and timepoint-schedule expansion to a dense synthetic staggered-window map (\(216\) peptides, \(10\) timepoints, \(\pm 5\%\) FD; cf.~Hamuro \& Coales, 2018; Mullahoo et al., 2020 for experimental multi-protease motivation) collapses exact blind twins \textbf{\(58\times\)} (from \textbf{\(80.9\%\)} down to \textbf{\(1.4\%\)}, uniquely isolating \(136\) residues) and lowers median width to \textbf{\(16.70\text{ kJ/mol}\)} (\(2.50\times\) below blind pepsin; \(1.78\times\) below paired FD-calibrated pepsin). This synthetic interval-design study is distinct from the sequence-specific multi-protease evolutionary study below.
+
+Second, under a \textbf{fixed LC-MS peptide budget (\(N_{\mathrm{pep}} \le 120\), \(M = 8\) evolved timepoints vs.~\(6\) standard baseline timepoints, \(\ge 90\%\) coverage enforced via search penalty and satisfied by all reported designs)} at residual tolerance box \textbf{\(\pm 0.075\text{ Da}\)} (\(\sigma = 0.05\text{ Da}\), \(z_{\mathrm{tol}} = 1.5\)), we trained a deterministic seeded evolutionary co-design solver strictly on in-silico digests of \emph{E. coli} SecB (\(134\) exchangeable residues) and human CD160 (\(111\) exchangeable residues)---selecting protease cocktails from four acid-quench-compatible enzymes (pepsin, nepenthesin, aspergillopepsin/protease XIII, rhizopuspepsin/protease XVIII), targeted inclusion lists, eight strictly increasing timepoints in \([0.05, 1440]\text{ min}\), and sparse overlap-centrality FD anchors (\(B_{\mathrm{FD}} \in \{0, 10\}\))---while holding out \textbf{\emph{E. coli} LacI core} (UniProt \texttt{P03023} residues \(62\)--\(331\), \(270\) aa, \(260\) exchangeable residues; Glasgow et al., 2023) strictly outside training (\texttt{results/\allowbreak{}module5\_\allowbreak{}public\_\allowbreak{}structures\_\allowbreak{}codesign.json}, \texttt{total\_\allowbreak{}lp\_\allowbreak{}failures\ =\ 0} across all 15 stages, Figure~\ref{fig:codesign}). Evolution discovered a three-protease cocktail---\textbf{nepenthesin + aspergillopepsin XIII + rhizopuspepsin XVIII}---paired with non-uniform timepoints \([0.077, 0.363, 1.81, 4.14, 14.7, 89.6, 126.6, 1440]\text{ min}\). Because Stages 1--4 \textbf{replace} pepsin peptides and the \(6\) standard timepoints rather than forming strict supersets, their non-increasing progression in composite log-protection width \(J := \mathrm{median}_i W_i + 0.25\,Q_{90}(W_i)\) is an \textbf{empirical fixed-budget finding} rather than a consequence of Theorem 5 (whereas Stage 4 \(\to\) Stage 5 adds \(10\) FD anchors to the fixed Stage-4 map and thus exemplifies Theorem 5's true superset weak monotonicity):
+
+{\scriptsize\setlength{\tabcolsep}{3pt}
+\begin{longtable}[]{@{}
+  >{\raggedright\arraybackslash}p{(\columnwidth - 12\tabcolsep) * \real{0.1500}}
+  >{\raggedright\arraybackslash}p{(\columnwidth - 12\tabcolsep) * \real{0.2700}}
+  >{\raggedleft\arraybackslash}p{(\columnwidth - 12\tabcolsep) * \real{0.0700}}
+  >{\raggedleft\arraybackslash}p{(\columnwidth - 12\tabcolsep) * \real{0.1400}}
+  >{\raggedleft\arraybackslash}p{(\columnwidth - 12\tabcolsep) * \real{0.1200}}
+  >{\raggedleft\arraybackslash}p{(\columnwidth - 12\tabcolsep) * \real{0.1000}}
+  >{\raggedleft\arraybackslash}p{(\columnwidth - 12\tabcolsep) * \real{0.1500}}@{}}
+\toprule\noalign{}
+\begin{minipage}[b]{\linewidth}\raggedright
+In-Silico Benchmark (Noiseless \(\pm 0.075\text{ Da}\) Box)
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+Co-Design Stage (\(N_{\mathrm{pep}} \le 120\); \(6 \to 8\) times)
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedleft
+Cov. (\%)
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedleft
+Isolated Res. (Twins \%)
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedleft
+Median \(W_i\) (kJ/mol)
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedleft
+\(Q_{90}(W_i)\) (kJ/mol)
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedleft
+Composite \(J\) (kJ/mol)
+\end{minipage} \\
+\midrule\noalign{}
+\endhead
+\bottomrule\noalign{}
+\endlastfoot
+\textbf{ecSecB} (train, 134 exch.) & 1. Pepsin baseline (65 peps, 6 log \(t\)) & 98.5\% & 27 / 132 (79.5\%) & 41.41 & 41.67 & 51.83 \\
+& 2. +3-Protease cocktail (120 peps, 6 log \(t\)) & 98.5\% & 75 / 132 (43.2\%) & 41.06 & 41.67 & 51.48 \\
+& 3. +Targeted 120 inclusion list (6 log \(t\)) & 98.5\% & \textbf{107 / 132 (18.9\%)} & 37.26 & 41.67 & 47.68 \\
+& 4. +Evolved 8 non-uniform timepoints & 98.5\% & \textbf{107 / 132 (18.9\%)} & 21.59 & 28.40 & 28.69 \\
+& 5. +Sparse-FD (10 anchors; \emph{superset}) & 98.5\% & \textbf{107 / 132 (18.9\%)} & \textbf{21.59 (\(-47.9\%\))} & \textbf{28.33} & \textbf{28.68 (\(-44.7\%\))} \\
+\textbf{CD160} (train, 111 exch.) & 1. Pepsin baseline (39 peps, 6 log \(t\)) & 92.8\% & 10 / 103 (90.3\%) & 41.67 & 41.67 & 52.09 \\
+& 2. +3-Protease cocktail (120 peps, 6 log \(t\)) & 94.6\% & 67 / 105 (36.2\%) & 29.41 & 41.67 & 39.83 \\
+& 3. +Targeted 120 inclusion list (6 log \(t\)) & 94.6\% & \textbf{70 / 105 (33.3\%)} & 29.14 & 41.67 & 39.56 \\
+& 4. +Evolved 8 non-uniform timepoints & 94.6\% & \textbf{70 / 105 (33.3\%)} & 25.98 & 41.20 & 36.28 \\
+& 5. +Sparse-FD (10 anchors; \emph{superset}) & 94.6\% & \textbf{70 / 105 (33.3\%)} & \textbf{24.41 (\(-41.4\%\))} & \textbf{37.58} & \textbf{33.80 (\(-35.1\%\))} \\
+\textbf{LacI core} (\textbf{HELD-OUT}, 260 exch.) & 1. Pepsin baseline (120 peps, 6 log \(t\)) & 94.6\% & 58 / 246 (76.4\%) & 32.57 & 41.67 & 42.99 \\
+& 2. +3-Protease cocktail (120 peps, 6 log \(t\)) & 98.5\% & 96 / 256 (62.5\%) & 29.62 & 41.67 & 40.04 \\
+& 3. +Targeted 120 inclusion list (6 log \(t\)) & \textbf{98.5\%} & \textbf{165 / 256 (35.5\%)} & 29.49 & 41.67 & 39.91 \\
+& 4. +Evolved 8 non-uniform timepoints & \textbf{98.5\%} & \textbf{165 / 256 (35.5\%)} & 26.77 & 39.07 & 36.54 \\
+& 5. +Sparse-FD (10 anchors; \emph{superset}) & \textbf{98.5\%} & \textbf{165 / 256 (35.5\%)} & \textbf{26.09 (\(-19.9\%\))} & \textbf{38.78} & \textbf{35.78 (\(-16.8\%\))} \\
+\end{longtable}}
+
+On strictly held-out \textbf{LacI core} (\(270\) aa, zero training exposure), the discovered protocol increases uniquely isolated residues \textbf{\(2.84\times\)} (\(58 \to 165\)), expands sequence coverage from \(94.6\%\) to \(98.5\%\), cuts blind twins \(2.15\times\) (\(76.4\% \to 35.5\%\)), and reduces worst-case median residue log-protection width by \textbf{\(19.9\%\)} (\(-16.8\%\) in \(J\)). On SecB and CD160, uniquely isolated residues increase \textbf{\(3.96\times\)} and \textbf{\(7.00\times\)}, while composite blindness drops \textbf{\(44.7\%\)} and \textbf{\(35.1\%\)} (\texttt{total\_\allowbreak{}lp\_\allowbreak{}failures\ =\ 0} across all 15 stages, confirming every reported \(41.67\text{ kJ/mol}\) entry is a genuine full-box LP optimum rather than a solver failure).
+
+
+\section{Discussion, Limitations, and Open Questions}
+
+Our framework replaces heuristic FD normalization and uncertified deconvolution priors with exact convex feasibility polytopes, exact-rational-verified continuous-measure Farkas dual certificates, and explicit scope boundaries. Six limitations warrant clear statement: (1) Theorem 1 assumes the pre-equilibrated nonnegative exponential-mixture forward model (1) (excluding pulse-labeling folding datasets and non-concave transient-opening regimes) with fixed \(\mathrm{p}K_D = 15.05\); (2) neither Theorem 1 (peptide-scalar \(\beta_p\)) nor Corollary 1D (residue-consistent \(m_i\)) covers simultaneous peptide-and-residue-coupled back-exchange \(b_{p,i}\), the \([1.0, 3.5]\) recovery box can be exceeded empirically (\(4/64\) lysenin peptides show \(\beta^{\mathrm{FD}} \in [3.64, 8.20]\)), and comparing both models on live CD160 (\(1.300\) vs.~\(4.056\) outside \(8\text{ \AA}\)) highlights the sensitivity of residue-consistent models to peptide-specific chromatographic retention variation; (3) Theorem 2 certifies standardized incompatibility with the specified local-shielding null conditional on shared intrinsic rates \(k_i^{\mathrm{int}}\), the recovery model/box, the single-site contact shell, and the working row-SD scale \(\sigma_{p,m}^{\mathrm{eff}}\) (requiring single-state baseline checks on all states, as illustrated by Nucb2 EDTA and eEF1B \(\alpha\beta\gamma\), and noting that state-differential pD/temperature shifts are outside the nominal null); (4) Theorem 3 provides a population necessary condition for mutually independent retained-deuterium indicators (violated by both cooperative EX1 unfolding and slowly interconverting multi-conformer EX2 mixtures), and our Section 5 simulation scores are oracle-assisted diagnostics whose real-spectrum deployment requires full delta-method error propagation and auditing of carry-over (Largy \& Ranz, 2023) and combined background variance stability; (5) Theorem 4C provides a box-conditional scanned-grid audit of a defined heavy-atom/\(\mathrm{N}\cdots\mathrm{O}\) (\(3.5\text{ \AA}\)) BV contact surrogate rather than continuous-cell bounds or coordinate refutation; and (6) Section 6.2's co-design ablation is a noiseless \(\pm 0.075\text{ Da}\) tolerance-box in-silico replacement study whose Stages 1--4 are empirical rather than guaranteed by Theorem 5.
+
+\subsection*{Data and Code Availability}
+
+All analysis scripts (including built-in unit tests and the standalone fail-closed directed-rounding exact-rational Farkas verifier \texttt{scripts/\allowbreak{}verify\_\allowbreak{}farkas\_\allowbreak{}rational.py}), bundled public raw HDX-MS CSVs, public RCSB PDB structures (\texttt{2FSG}, \texttt{6NG3}, \texttt{1QYN}, \texttt{SecA\_\allowbreak{}monomer}, \texttt{Model\_\allowbreak{}eEF1Balpha}), public EBI AlphaFold-DB v6 models (\texttt{CC-BY-4.0}: \texttt{P10408}, \texttt{P0AG86}, \texttt{O95971}, \texttt{P24534}, \texttt{P03023}), public \texttt{HDXer} BPTI files, verified JSON outputs (including exported sparse Farkas dual multipliers and pinned runtime package versions), publication figures (\texttt{fig1}--\texttt{fig4}, with Figure 3 saved as \texttt{fig3\_\allowbreak{}bpti\_\allowbreak{}roundtrip\_\allowbreak{}and\_\allowbreak{}bv\_\allowbreak{}audit}), and full \texttt{SHA256SUMS} and \texttt{data/\allowbreak{}DATA\_\allowbreak{}SHA256SUMS.txt} manifests are packaged in the self-contained offline companion archive (\texttt{hdx\_\allowbreak{}backexchange\_\allowbreak{}cone\_\allowbreak{}companion\_\allowbreak{}v1.06}), enabling complete end-to-end replay without network access. The archive is deposited with this paper on Zenodo.
+
+\subsection*{\texorpdfstring{Open Question 7.1 (Certified Global Multi-Peptide \(\chi_{\mathrm{global}}^2\) Convexification)}{Open Question 7.1 (Certified Global Multi-Peptide \textbackslash chi\_\{\textbackslash mathrm\{global\}\}\^{}2 Convexification)}}
+
+Theorem 1C proves that \(\chi_{\mathrm{global}}^2(\boldsymbol{\beta}, \mathbf{w}) = \sum_p \|\mathbf{r}_p(\beta_p, \mathbf{w})\|_2^2/\beta_p^2\) is non-convex in general and provides a globally convex rotated-SOCP perspective lower bound \(\chi_{\mathrm{persp}}^2\) whose numerical interior-point estimate spans a factor of \(2.45\) to the feasible upper bound on SecA (\texttt{10,599.7} vs.~\texttt{25,937.3} at \texttt{2FSG} \(R > 12\text{ \AA}\)). Can a hierarchy of sum-of-squares or branch-and-bound McCormick relaxations over the low-dimensional \(\boldsymbol{\beta}\) box---paired with verified conic dual certificates---close this gap to \(< 1\%\) on \(P \ge 200\) peptides in polynomial practical time?
+
+\subsection*{Open Question 7.2 (Linear-Budget Thresholds for Residue Isolation Under Unrestricted vs.~Enzyme-Constrained Digestion)}
+
+Because \(B\) interval peptides induce at most \(2B - 1\) covered constant-incidence runs on \(C\) covered exchangeable residues, isolating all but \(k\) covered positions requires \(2B - 1 \ge C - k\): thus a \textbf{non-vanishing isolated fraction} requires linear budget scaling \(B = \Omega(C)\) (e.g., \(B = L/6\) suffices to isolate \(L/12\) residues), isolating a fixed fraction \(1 - \varepsilon\) of \(C\) covered residues requires the unrestricted interval lower bound \(B \ge ((1 - \varepsilon)C + 1)/2\), and achieving a vanishing twin fraction \(k = O(1)\) (\(O(1/L)\) twins under full coverage) requires the asymptotic lower bound \(\liminf_{L \to \infty} B/L \ge 1/2\) (note that finite-\(L\) designs with \(k = 3\) twins on \(L = 2B + 1\) positions achieve \(O(1/L)\) twins while \(B/L < 1/2\)). On real globular proteins, single-protease pepsin leaves \(80\%\)--\(92\%\) of covered residues in non-trivial equivalence classes (Theorem 4B), whereas dense staggered or multi-protease maps with \(B \approx 0.9 L\)--\(1.6 L\) sharply reduce blind twins. Separating unrestricted interval design from sequence-constrained proteolysis, what is the sharp minimum peptide budget \(B(L, \varepsilon)\) and minimum set of complementary acidic proteases (including post-proline cleavage via nepenthesin) required for generic globular sequences of length \(L\) to isolate at least a \(1 - \varepsilon\) fraction of covered exchangeable residues?
+
+\subsection*{Open Question 7.3 (Joint Centroid-and-Variance Conic Deconvolution for Mixed EX1/EX2 Envelopes)}
+
+Theorem 1 uses peptide uptake centroids under the exponential-mixture model, while Theorem 3 uses isotopic envelope variance to certify departures from independent retained-deuterium indicators. Can a joint moment-cone program over two-state continuous-time Markov survival measures simultaneously deconvolve mixed EX1/EX2 populations and separate cooperative unfolding from slowly interconverting EX2 conformers directly from multi-timepoint isotopic envelopes without FD calibration?
+
+\appendix
+\section{Implementation, Unit Tests, and Solver Specification}\label{app:impl}
+
+Built-in unit tests in \texttt{scripts/\allowbreak{}hdx\_\allowbreak{}core.py} (\texttt{ALL\_\allowbreak{}PASSED:\ True}) together with the standalone exact-rational Farkas verifier \texttt{scripts/\allowbreak{}verify\_\allowbreak{}farkas\_\allowbreak{}rational.py} verify all core numerical properties:
+
+\begin{enumerate}
+\def\labelenumi{\arabic{enumi}.}
+\tightlist
+\item
+  \textbf{Exact Lemma 2.1 constant:} \(C_2 = (2+\sqrt{5})e^{-(3+\sqrt{5})/2} = 0.30900479\).
+\item
+  \textbf{Coarse-grid \& 100-draw continuous-measure outer validity:} A noiseless one-amide test with \(k^{\mathrm{int}} = 1\), \(t \in \{1, 2\}\), and off-grid \(P = 4/3\) evaluated directly on the coarse grid \(\{1, 2, \infty\}\) yields \(Z = 0.0000\) with Lemma 2.1 outer slack (vs.~\(Z > 0.5\) without slack), and \(100\) random off-grid continuous protection factors spanning \(P \in [0.5, 10^{12}] \cup \{\infty\}\) on \(G = 128 + \infty\) yield \(\max Z = 0.0000\).
+\item
+  \textbf{Exact continuous \(\beta_p\) Best--Vendruscolo check (5-point curve):} An exactly feasible five-timepoint curve at off-grid recovery \(\eta = 0.40375\) yields \(Z = 0.0000\).
+\item
+  \textbf{Scale-invariant undivided Eq. (10) edge cases:} Normalizing each timepoint row before solving Eq. (10) yields exact \(Z = 2.5000\) at the \(10^{-12}\) scale (\(D^{\mathrm{pred}} = [10^{-12}, 10^{-12}]\), \(D^{\mathrm{obs}} = [0.5, 1.0]\times 10^{-12}\), \(\sigma = [10^{-13}, 10^{-13}]\)) and exact \(Z = 2.0000\) even at the \(10^{-200}\) cross-product underflow fixture (\(D^{\mathrm{pred}} = [10^{-200}, 10^{-200}, 1]\), \(D^{\mathrm{obs}} = [0.9\times 10^{-200}, 0.5\times 10^{-200}, 1]\), \(\sigma = [10^{-201}, 10^{-201}, 1]\)).
+\item
+  \textbf{Solver-status, row-scaled retry, \& fail-closed directed-rounding rational Farkas verification:} Every LP bisection produces solver-tolerance estimates while strictly separating verified feasible (\texttt{status\ =\ 0} \textbf{plus} direct original-scale primal residual verification \(| \beta_p D_{p,m}^{\mathrm{obs}} - (\mathbf{A}_p\mathbf{w})_m | \le (z + 10^{-5})\beta_p\sigma_{p,m}^{\mathrm{eff}} + \delta_{\mathrm{grid}} + 8 u_{\mathrm{mach}}\max(|\beta_p D_{p,m}^{\mathrm{obs}}|, |(\mathbf{A}_p\mathbf{w})_m|)\) with zero arbitrary fixed absolute floor, verified on both \(\sigma = 10^{-9}\) {[}\(Z = 50.0\){]} and \(\sigma = 10^{-14}\) {[}\(Z = 49.9\){]} fixtures rather than \(0.0\)), row-scaled infeasible (treating an unscaled HiGHS \texttt{status\ =\ 2} as provisional and retrying with row-scaled constraints before accepting infeasible---verified on a 20-amide small-kernel fixture \(P \in \{1.25\times 10^9, 2.5\times 10^9\}\), \(D^{\mathrm{obs}} = 1.2\times 10^{-8}\), \(\sigma = 10^{-9}\) returning \(Z = 0.0\) rather than a false unscaled \texttt{status\ =\ 2}---while reserving certified infeasibility strictly for checked Farkas dual witnesses), and inconclusive/error outcomes (raising \texttt{RuntimeError} if \texttt{status\ not\ in\ (0,\ 2)}, if the upper bracket is not verified feasible, or if primal verification fails after tight-tolerance \(10^{-10}\) row-scaled retry---never moving the lower bracket on an unverified primal), stores floored \texttt{z\_\allowbreak{}certified\_\allowbreak{}infeasible}, and raises \texttt{ValueError} if \texttt{outer\_\allowbreak{}slack=True} is called without \(+\infty\) or with \texttt{allow\_\allowbreak{}gamma2=True}. On per-peptide SOCPs (\texttt{Theorem\ 1B}), \texttt{optimal\_\allowbreak{}inaccurate} triggers a tight-tolerance Clarabel retry (\texttt{tol\ =\ 10\^{}\{-9\},\ max\_\allowbreak{}iter\ =\ 500}) followed by strict original-scale primal feasibility verification (raising \texttt{RuntimeError} if primal verification still fails; cleanly reproducing all four corpus SOCP numerical bisection estimates including \texttt{Nucb2\_\allowbreak{}dist\_\allowbreak{}05\_\allowbreak{}LC} \(\rho^* = 12.5732\)). Independently in its arithmetic (importing the pipeline's CSV parsers, intrinsic-rate tables, and shell builders), \texttt{scripts/\allowbreak{}verify\_\allowbreak{}farkas\_\allowbreak{}rational.py} fail-closed validates all receipt indices, types, and finite nonnegative decimal thresholds (rejecting negative or out-of-range indices such as \texttt{-1}), evaluates overflow-free exact rational arguments \(u = k_i^{\mathrm{int}} t_m / P_g\) via 50-digit \texttt{Decimal} outward rational intervals (verified on \(k = t = 1.35\times 10^{154}, P = 1.7\times 10^{308}\)), and verifies \textbf{29/29} exported scalar-recovery Farkas duals at their printed downward-rounded decimal thresholds (strictly positive rational margins \(> 6.24\times 10^{-6}\), smallest \(\approx 6.243\times 10^{-6}\), on the pipeline's fixed preprocessed inputs). Separately, \texttt{scripts/\allowbreak{}run\_\allowbreak{}module3\_\allowbreak{}ex1\_\allowbreak{}ex2.py} verifies the Poisson--Binomial identity (8) to \(1.11 \times 10^{-16}\).
+\end{enumerate}
+
+\textbf{Exact Grid and Solver Specification Per Module.} All LPs use \texttt{SciPy\ 1.16.3} / \texttt{HiGHS} (default primal/dual feasibility tolerance \(10^{-7}\), tight retry \(10^{-10}\)), and rotated SOCPs use \texttt{CVXPY\ 1.9.4} / \texttt{Clarabel\ 0.11.1} (full runtime versions logged in JSONs and \texttt{README.md}). Throughout the paper: (i) primary continuous-measure outer Farkas certificates (Table 4.2, Column 3) use \(G \in \{128, 256\}\) log-spaced nodes on \([0.5, 10^{10}] \cup \{\infty\}\) with Lemma 2.1 outer slack (1b) under both \(\beta_p \in [1.0, 2.5]\) and wide \(\beta_p \in [1.0, 3.5]\); (ii) finite-grid crystal-shell radius sweeps (Figure 1A), SOCP numerical sandwiches, leave-top-peptides ablations, live Corollary 1D checks, blind FD containment (\(\beta_p \in [1.0, 3.5]\)), residue log-protection bounds, and in-silico co-design use \(G = 64\) on \([0.5, 10^7]\) (box width \(RT\ln(2 \times 10^7) = 41.67\text{ kJ/mol}\) at \(298.15\text{ K}\)), with finite-grid invariance checked at \(G = 96\) on SecA (\(19.8820\) at both \(G = 64, 96\)) and ecSecB (\(17.8720\) at both \(G = 64, 96\)); (iii) the 500-trial hostile MC and 300-trial nonuniform-\(b_{p,i}\) Monte Carlo diagnostics below use a coarser \(G = 16\) log-spaced grid on \([0.5, 10^7]\) without outer slack (conservative with respect to null exceedances, since the \(G = 128 + \infty\) outer polytope is strictly larger and can only yield equal or lower \(Z_\infty\) under the null); and (iv) the BPTI synthetic single-residue round-trip uses \(G = 96\) on \([0.5, 10^{10}]\).
+
+
+
+\section*{Acknowledgments}
+This work was done overwhelmingly by AI models, under author's supervision and steer, variously using Anthropic's Claude, OpenAI's ChatGPT and Google's Gemini. The author stands behind every result in this paper and assumes full responsibility for its correctness.
+
+\section*{References}
+
+{\small
+\begin{enumerate}
+\def\labelenumi{\arabic{enumi}.}
+\tightlist
+\item
+  Ahdash, Z., Pyle, E., Allen, W. J., Corey, R. A., Collinson, I., \& Politis, A. (2019). HDX-MS reveals nucleotide-dependent, anti-correlated opening and closure of SecA and SecY channels of the bacterial translocon. \emph{eLife}, 8, e47402. \url{https://doi.org/10.7554/eLife.47402}
+\item
+  Bai, Y., Milne, J. S., Mayne, L., \& Englander, S. W. (1993). Primary structure effects on peptide group hydrogen exchange. \emph{Proteins: Structure, Function, and Bioinformatics}, 17(1), 75--86. \url{https://doi.org/10.1002/prot.340170110}
+\item
+  Bernstein, S. (1929). Sur les fonctions absolument monotones. \emph{Acta Mathematica}, 52(1), 1--66. \url{https://doi.org/10.1007/bf02592679}
+\item
+  Best, R. B., \& Vendruscolo, M. (2006). Structural interpretation of hydrogen exchange protection factors in proteins: Characterization of the native state fluctuations of CI2. \emph{Structure}, 14(1), 97--106. \url{https://doi.org/10.1016/j.str.2005.09.012}
+\item
+  Bradshaw, R. T., Marinelli, F., Faraldo-G\'omez, J. D., \& Forrest, L. R. (2020). Interpretation of HDX data by maximum-entropy reweighting of simulated structural ensembles. \emph{Biophysical Journal}, 118(7), 1649--1664. \url{https://doi.org/10.1016/j.bpj.2020.02.005}
+\item
+  Claesen, J., Politis, A., \& Burzykowski, T. (2021). Moderated test statistics to detect differential deuteration in hydrogen/deuterium exchange mass spectrometry experiments. \emph{Analytical Chemistry}, 93(48), 16093--16100. \url{https://doi.org/10.1021/acs.analchem.1c02346}
+\item
+  Connelly, G. P., Bai, Y., Jeng, M.-F., \& Englander, S. W. (1993). Isotope effects in peptide group hydrogen exchange. \emph{Proteins: Structure, Function, and Bioinformatics}, 17(1), 87--92. \url{https://doi.org/10.1002/prot.340170111}
+\item
+  Crook, O. M., Chung, C.-w., \& Deane, C. M. (2025). Inferring residue level hydrogen deuterium exchange with ReX. \emph{Communications Chemistry}, 8, 360. \url{https://doi.org/10.1038/s42004-025-01719-4}
+\item
+  Dekker, C., de Kruijff, B., \& Gros, P. (2003). Crystal structure of SecB from \emph{Escherichia coli}. \emph{Journal of Structural Biology}, 144(3), 313--319. \url{https://doi.org/10.1016/j.jsb.2003.09.012} (PDB: 1QYN, \url{https://doi.org/10.2210/pdb1qyn/pdb})
+\item
+  Farkas, J. (1902). Theorie der einfachen Ungleichungen. \emph{Journal f\"ur die reine und angewandte Mathematik}, 124, 1--27. \url{https://doi.org/10.1515/crll.1902.124.1}
+\item
+  Glasgow, A., Hobbs, H. T., Perry, Z. R., Wells, M. L., Marqusee, S., \& Kortemme, T. (2023). Ligand-specific changes in conformational flexibility mediate long-range allostery in the lac repressor. \emph{Nature Communications}, 14, 1179. \url{https://doi.org/10.1038/s41467-023-36798-1}
+\item
+  Grimaldi, A., \& Paci, E. (2026a). How conformational dynamics shape hydrogen--deuterium exchange isotopic envelopes. \emph{Journal of Chemical Physics}, 165(12), 124106. \url{https://doi.org/10.1063/5.0347532}
+\item
+  Grimaldi, A., Stofella, M., \& Paci, E. (2026b). Intrinsic hydrogen--deuterium exchange rates in \(\mathrm{H}_2\mathrm{O}/\mathrm{D}_2\mathrm{O}\) mixtures. \emph{Journal of Physical Chemistry B}, 130(9), 2493--2500. \url{https://doi.org/10.1021/acs.jpcb.5c06636}
+\item
+  Guttman, M., Weis, D. D., Engen, J. R., \& Lee, K. K. (2013). Analysis of overlapped and noisy hydrogen/deuterium exchange mass spectra. \emph{Journal of the American Society for Mass Spectrometry}, 24(12), 1906--1912. \url{https://doi.org/10.1007/s13361-013-0727-5}
+\item
+  Hamuro, Y., \& Coales, S. J. (2018). High-resolution HDX-MS of cytochrome \emph{c} using pepsin/fungal protease type XIII mixed bed column. \emph{Journal of the American Society for Mass Spectrometry}, 29(3), 623--629. \url{https://doi.org/10.1007/s13361-018-2087-7}
+\item
+  Hamuro, Y. (2021). Quantitative hydrogen/deuterium exchange mass spectrometry. \emph{Journal of the American Society for Mass Spectrometry}, 32(12), 2711--2727. \url{https://doi.org/10.1021/jasms.1c00216}
+\item
+  Hoeffding, W. (1956). On the distribution of the number of successes in independent trials. \emph{Annals of Mathematical Statistics}, 27(3), 713--721. \url{https://doi.org/10.1214/aoms/1177728178}
+\item
+  Hvidt, A., \& Nielsen, S. O. (1966). Hydrogen exchange in proteins. \emph{Advances in Protein Chemistry}, 21, 287--386. \url{https://doi.org/10.1016/s0065-3233(08)60129-1}
+\item
+  James, E. I., Murphree, T. A., Vorauer, C., Engen, J. R., \& Guttman, M. (2021). Advances in hydrogen/deuterium exchange mass spectrometry and the pursuit of challenging biological systems. \emph{Chemical Reviews}, 122(8), 7562--7623. \url{https://doi.org/10.1021/acs.chemrev.1c00279}
+\item
+  Jumper, J., et al.~(2021). Highly accurate protein structure prediction with AlphaFold. \emph{Nature}, 596, 583--589. \url{https://doi.org/10.1038/s41586-021-03819-2}
+\item
+  Kan, Z.-Y., Walters, B. T., Mayne, L., \& Englander, S. W. (2013). Protein hydrogen exchange at residue resolution by proteolytic fragmentation mass spectrometry analysis. \emph{Proceedings of the National Academy of Sciences}, 110(41), 16438--16443. \url{https://doi.org/10.1073/pnas.1315532110}
+\item
+  Kan, Z.-Y., Ye, X., Skinner, J. J., Mayne, L., \& Englander, S. W. (2019). ExMS2: An integrated solution for hydrogen--deuterium exchange mass spectrometry data analysis. \emph{Analytical Chemistry}, 91(11), 7474--7481. \url{https://doi.org/10.1021/acs.analchem.9b01682}
+\item
+  Konermann, L., \& Scrosati, P. M. (2024). Hydrogen/deuterium exchange mass spectrometry: Fundamentals, limitations, and opportunities. \emph{Molecular \& Cellular Proteomics}, 23(11), 100853. \url{https://doi.org/10.1016/j.mcpro.2024.100853}
+\item
+  Krishnamurthy, S., Eleftheriadis, N., Karamanou, S., Smit, J. H., Portaliou, A. G., Chatzi, K. E., Karathanou, K., Bondar, A.-N., Gouridis, G., \& Economou, A. (2022). Preproteins couple the intrinsic dynamics of SecA to its ATPase cycle to translocate via a catch and release mechanism. \emph{Cell Reports}, 38(6), 110346. \url{https://doi.org/10.1016/j.celrep.2022.110346}
+\item
+  Kuncewicz, K., Battin, C., Sieradzan, A., Karczy\'nska, A., Orlikowska, M., Wardowska, A., Piku\l{}a, M., Steinberger, P., \& Spodzieja, M. (2019). A structural model of the immune checkpoint CD160-HVEM complex derived from HDX-mass spectrometry and molecular modeling. \emph{Oncotarget}, 10(52), 5364--5377. \url{https://doi.org/10.18632/oncotarget.26570}
+\item
+  Largy, E., \& Ranz, M. (2023). OligoR: A native HDX/MS data processing application dedicated to oligonucleotides. \emph{Analytical Chemistry}, 95(23), 8916--8924. \url{https://doi.org/10.1021/acs.analchem.3c01321}
+\item
+  Lee, P. S., Bradshaw, R., Marinelli, F., Kihn, K., Smith, A., Wintrode, P. L., Deredge, D. J., Faraldo-G\'omez, J. D., \& Forrest, L. R. (2022). Interpreting hydrogen--deuterium exchange experiments with molecular simulations: Tutorials and applications of the HDXer ensemble reweighting software {[}Article v1.0{]}. \emph{Living Journal of Computational Molecular Science}, 3(1), 1521. \url{https://doi.org/10.33011/livecoms.3.1.1521}
+\item
+  Liu, W., Garrett, S. C., Fedorov, E. V., Ramagopal, U. A., Garforth, S. J., Bonanno, J. B., \& Almo, S. C. (2019). Structural basis of CD160:HVEM recognition. \emph{Structure}, 27(8), 1286--1295. \url{https://doi.org/10.1016/j.str.2019.05.010} (PDB: 6NG3, \url{https://doi.org/10.2210/pdb6ng3/pdb})
+\item
+  Masson, G. R., et al.~(2019). Recommendations for performing, interpreting and reporting hydrogen deuterium exchange mass spectrometry (HDX-MS) experiments. \emph{Nature Methods}, 16(7), 595--602. \url{https://doi.org/10.1038/s41592-019-0459-y}
+\item
+  Mullahoo, J., Zhang, T., Clauser, K., Carr, S. A., \& Jaffe, J. D. (2020). Dual protease type XIII/pepsin digestion offers superior resolution and overlap for the analysis of histone tails by HX-MS. \emph{Methods}, 184, 135--140. \url{https://doi.org/10.1016/j.ymeth.2020.01.016}
+\item
+  Nguyen, D., Mayne, L., Phillips, M. C., \& Englander, S. W. (2018). Reference parameters for protein hydrogen exchange rates. \emph{Journal of the American Society for Mass Spectrometry}, 29(9), 1936--1939. \url{https://doi.org/10.1007/s13361-018-2021-z}
+\item
+  Papanikolau, Y., Papadovasilaki, M., Ravelli, R. B. G., McCarthy, A. A., Cusack, S., Economou, A., \& Petratos, K. (2007). Structure of dimeric SecA, the \emph{Escherichia coli} preprotein translocase motor. \emph{Journal of Molecular Biology}, 366(5), 1545--1557. \url{https://doi.org/10.1016/j.jmb.2006.12.049} (PDB: 2FSG, \url{https://doi.org/10.2210/pdb2fsg/pdb})
+\item
+  Persson, F., \& Halle, B. (2015). How amide hydrogens exchange in native proteins. \emph{Proceedings of the National Academy of Sciences}, 112(33), 10383--10388. \url{https://doi.org/10.1073/pnas.1506079112}
+\item
+  Pucha\l{}a, W., Burdukiewicz, M., Kistowski, M., D\k{a}browska, K. A., Badaczewska-Dawid, A. E., Cysewski, D., \& Dadlez, M. (2020). HaDeX: An R package and web-server for analysis of data from hydrogen--deuterium exchange mass spectrometry experiments. \emph{Bioinformatics}, 36(16), 4516--4518. \url{https://doi.org/10.1093/bioinformatics/btaa587}
+\item
+  Pucha\l{}a, W., et al.~(2022). hadexversum/HDX-data: HDX-data 1.0.0. \emph{Zenodo}. \url{https://doi.org/10.5281/zenodo.6382417}
+\item
+  Pucha\l{}a, W., et al.~(2026). HaDeX2: Analysis and visualisation of hydrogen/deuterium exchange mass spectrometry data. \emph{CRAN}. \url{https://doi.org/10.32614/cran.package.hadex2}
+\item
+  Roussel, G., et al.~(2025). How SecB maintains clients in a translocation competent state. \emph{Communications Biology}, 8, 964. \url{https://doi.org/10.1038/s42003-025-08821-2} (Zenodo: \url{https://doi.org/10.5281/zenodo.15847472})
+\item
+  Salmas, R. E., \& Borysik, A. J. (2021). HDXmodeller: An online webserver for high-resolution HDX-MS with auto-validation. \emph{Communications Biology}, 4, 199. \url{https://doi.org/10.1038/s42003-021-01709-x}
+\item
+  Salmas, R. E., \& Borysik, A. J. (2024). Deep learning enables automatic correction of experimental HDX-MS data with applications in protein modeling. \emph{Journal of the American Society for Mass Spectrometry}, 35(1), 65--72. \url{https://doi.org/10.1021/jasms.3c00285}
+\item
+  Skinner, S. P., Radou, G., Tuma, R., Houwing-Duistermaat, J. J., \& Paci, E. (2019). Estimating constraints for protection factors from HDX-MS data. \emph{Biophysical Journal}, 116(7), 1194--1203. \url{https://doi.org/10.1016/j.bpj.2019.02.024}
+\item
+  Smit, J. H., Krishnamurthy, S., Srinivasu, B. Y., Parakra, R., Karamanou, S., \& Economou, A. (2021). Probing universal protein dynamics using hydrogen--deuterium exchange mass spectrometry-derived residue-level Gibbs free energy. \emph{Analytical Chemistry}, 93(38), 12840--12847. \url{https://doi.org/10.1021/acs.analchem.1c02155} (PyHDX v0.4.3 Zenodo: \url{https://doi.org/10.5281/zenodo.10491270})
+\item
+  Stofella, M., et al.~(2025). Recalibrating protection factors using millisecond hydrogen/deuterium exchange mass spectrometry. \emph{Analytical Chemistry}, 97(5), 2736--2744. \url{https://doi.org/10.1021/acs.analchem.4c03631}
+\item
+  Varadi, M., et al.~(2024). AlphaFold Protein Structure Database in 2024: Providing structure coverage for over 214 million protein sequences. \emph{Nucleic Acids Research}, 52(D1), D368--D375. \url{https://doi.org/10.1093/nar/gkad1011}
+\item
+  Zhang, Z., \& Smith, D. L. (1993). Determination of amide hydrogen exchange by mass spectrometry: A new tool for protein structure elucidation. \emph{Protein Science}, 2(4), 522--531. \url{https://doi.org/10.1002/pro.5560020404}
+\end{enumerate}}
+\end{document}
